@@ -1,0 +1,960 @@
+<Window
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:sys="clr-namespace:System;assembly=mscorlib"
+    Title=""
+    Height="750"
+    Width="1900">
+
+    <!-- =========================================
+     THEME
+     Colours and sizes used everywhere below. Settings.ps1 swaps these
+     at runtime (Dark/Light theme, accent colour, tile size), and
+     everything that uses {DynamicResource ...} updates instantly.
+     ========================================= -->
+    <Window.Resources>
+        <SolidColorBrush x:Key="BackgroundBrush" Color="#7a45f7ff"/>
+        <SolidColorBrush x:Key="PanelBrush" Color="#0543a7ff"/>
+        <SolidColorBrush x:Key="BorderBrush" Color="#334155"/>
+        <SolidColorBrush x:Key="HoverBrush" Color="#334155"/>
+        <SolidColorBrush x:Key="TextBrush" Color="#F8FAFC"/>
+        <SolidColorBrush x:Key="SubTextBrush" Color="#CBD5E1"/>
+        <SolidColorBrush x:Key="MutedTextBrush" Color="#94A3B8"/>
+        <SolidColorBrush x:Key="TilePlaceholderBrush" Color="#334155"/>
+        <SolidColorBrush x:Key="SecondaryButtonBrush" Color="#7a45f7ff"/>
+        <SolidColorBrush x:Key="AccentBrush" Color="#2563EB"/>
+        <SolidColorBrush x:Key="ButtonTextBrush" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="PlayButtonBrush" Color="#16A34A"/>
+        <SolidColorBrush x:Key="DangerButtonBrush" Color="#DC2626"/>
+        <SolidColorBrush x:Key="ErrorTextBrush" Color="#EF4444"/>
+        <SolidColorBrush x:Key="FavoriteStarBrush" Color="#FACC15"/>
+        <SolidColorBrush x:Key="GreetingBrush" Color="#2563EB"/>
+
+        <!-- A colour swatch button in Settings > Colours (Background = the colour) -->
+        <Style x:Key="SwatchButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="44"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="ToolTip" Value="Click to pick a colour"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Box"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="2"
+                                CornerRadius="5"/>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource TextBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Font for the Home greeting. Main.ps1 replaces it with the font in the Fonts folder, if there is one -->
+        <FontFamily x:Key="WelcomeFont">Bahnschrift</FontFamily>
+
+        <sys:Double x:Key="TileWidth">120</sys:Double>
+        <sys:Double x:Key="TileHeight">180</sys:Double>
+        <Visibility x:Key="TileNameVisibility">Collapsed</Visibility>
+
+        <!-- Settings page text styles -->
+        <Style x:Key="SectionTitle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Margin" Value="0,10,0,10"/>
+        </Style>
+        <Style x:Key="SettingLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource SubTextBrush}"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Width" Value="230"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="SettingRow" TargetType="StackPanel">
+            <Setter Property="Orientation" Value="Horizontal"/>
+            <Setter Property="Margin" Value="0,0,0,12"/>
+        </Style>
+        <Style x:Key="SettingCombo" TargetType="ComboBox">
+            <Setter Property="Width" Value="220"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="{DynamicResource SubTextBrush}"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
+        <!-- Text and password boxes follow the theme -->
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="{DynamicResource PanelBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="CaretBrush" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Padding" Value="4,0"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style TargetType="PasswordBox">
+            <Setter Property="Background" Value="{DynamicResource PanelBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="CaretBrush" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Padding" Value="4,0"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
+        <!-- Form labels on the sign-in screen -->
+        <Style x:Key="FormLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource SubTextBrush}"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Margin" Value="0,10,0,4"/>
+        </Style>
+
+        <!-- A profile card on the sign-in screen (contents are built in Profiles.ps1) -->
+        <Style x:Key="ProfileCardStyle" TargetType="Button">
+            <Setter Property="Width" Value="150"/>
+            <Setter Property="Height" Value="170"/>
+            <Setter Property="Margin" Value="10"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Card"
+                                Background="{DynamicResource PanelBrush}"
+                                BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="2"
+                                CornerRadius="10"
+                                Padding="10">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Flat button used for the signed-in profile in the top-right corner -->
+        <Style x:Key="FlatButton" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Box" Background="Transparent" CornerRadius="16" Padding="6,4">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Box" Property="Background" Value="{DynamicResource HoverBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid Background="{DynamicResource BackgroundBrush}">
+
+        <!-- GUI Title -->
+        <TextBlock Text=""
+                   Foreground="{DynamicResource TextBrush}"
+                   FontSize="28"
+                   FontWeight="Bold"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Top"
+                   Margin="0,30,0,0"/>
+
+        <!-- Menu Button -->
+        <Button x:Name="MenuButton"
+                Content="Menu"
+                Width="60"
+                Height="30"
+                Background="{DynamicResource SecondaryButtonBrush}"
+                Foreground="{DynamicResource ButtonTextBrush}"
+                FontSize="14"
+                FontWeight="Bold"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Top"
+                Margin="10,25,0,0"/>
+
+        <!-- Signed-in profile (top right). Click to switch profile. Filled in by Profiles.ps1 -->
+        <Button x:Name="ProfileBadge"
+                Style="{StaticResource FlatButton}"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Top"
+                Margin="0,22,20,0"
+                ToolTip="Switch profile"
+                Visibility="Collapsed"/>
+
+        <!-- =========================================
+     HOME PAGE
+     Shown when the application first starts
+     ========================================= -->
+
+<Grid x:Name="HomePage"
+      Visibility="Visible"
+      Margin="80,90,40,40">
+
+    <!-- Centred on the page (nudged up a little so it sits visually in the middle) -->
+    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,60">
+
+        <!-- Animated greeting (Main.ps1 > Start-HomeAnimation plays it each time Home is shown).
+             Everything starts invisible and fades/slides in one after another. -->
+        <TextBlock x:Name="HomeWelcomeText"
+                   Text="Welcome back,"
+                   FontFamily="{DynamicResource WelcomeFont}"
+                   Foreground="{DynamicResource SubTextBrush}"
+                   FontSize="48"
+                   HorizontalAlignment="Center"
+                   Opacity="0"/>
+
+        <!-- Long names shrink to fit instead of running off the screen -->
+        <Viewbox StretchDirection="DownOnly" MaxWidth="900" HorizontalAlignment="Center">
+            <TextBlock x:Name="HomeNameText"
+                       FontFamily="{DynamicResource WelcomeFont}"
+                       Foreground="{DynamicResource GreetingBrush}"
+                       FontSize="110"
+                       FontWeight="Bold"
+                       RenderTransformOrigin="0.5,0.5"
+                       Opacity="0"/>
+        </Viewbox>
+
+        <TextBlock x:Name="HomeSubtitleText"
+                   Text="Pick where you'd like to go"
+                   Foreground="{DynamicResource SubTextBrush}"
+                   FontSize="16"
+                   HorizontalAlignment="Center"
+                   Opacity="0"
+                   Margin="0,25,0,20"/>
+
+        <!-- Shortcut Buttons -->
+        <StackPanel x:Name="HomeButtonsPanel" Orientation="Horizontal" HorizontalAlignment="Center" Opacity="0">
+
+            <Button x:Name="HomeGamesButton"
+                    Content="Games"
+                    Width="140"
+                    Height="45"
+                    Background="{DynamicResource AccentBrush}"
+                    Foreground="{DynamicResource ButtonTextBrush}"
+                    FontSize="14"
+                    FontWeight="Bold"
+                    Margin="0,0,15,0"/>
+
+            <Button x:Name="HomeSettingsButton"
+                    Content="Settings"
+                    Width="140"
+                    Height="45"
+                    Background="{DynamicResource SecondaryButtonBrush}"
+                    Foreground="{DynamicResource ButtonTextBrush}"
+                    FontSize="14"
+                    FontWeight="Bold"/>
+
+        </StackPanel>
+
+    </StackPanel>
+
+    </Grid>
+
+        <!-- =========================================
+     SETTINGS PAGE
+     Hidden when the application first starts.
+     Every change applies straight away and is saved to Settings.json.
+     (Tag values are what Settings.ps1 saves.)
+     ========================================= -->
+
+<Grid x:Name="SettingsPage"
+      Visibility="Collapsed"
+      Margin="80,90,40,40">
+
+    <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+        <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <!-- Settings Title -->
+    <TextBlock Grid.Row="0"
+               Text="Settings"
+               Foreground="{DynamicResource TextBrush}"
+               FontSize="26"
+               FontWeight="Bold"
+               Margin="0,0,0,10"/>
+
+    <ScrollViewer Grid.Row="1"
+                  VerticalScrollBarVisibility="Auto"
+                  Margin="0,0,0,15">
+
+        <StackPanel>
+
+            <!-- ===== Profile ===== -->
+            <TextBlock Text="Profile" Style="{StaticResource SectionTitle}"/>
+
+            <StackPanel Style="{StaticResource SettingRow}">
+                <TextBlock Text="Signed in as" Style="{StaticResource SettingLabel}"/>
+                <TextBlock x:Name="SettingsProfileName"
+                           Foreground="{DynamicResource TextBrush}"
+                           FontSize="14"
+                           FontWeight="Bold"
+                           VerticalAlignment="Center"
+                           MinWidth="120"/>
+                <Button x:Name="SettingsSwitchProfileButton"
+                        Content="Switch profile"
+                        Width="120"
+                        Height="30"
+                        Margin="15,0,0,0"
+                        Background="{DynamicResource SecondaryButtonBrush}"
+                        Foreground="{DynamicResource ButtonTextBrush}"
+                        FontWeight="Bold"/>
+            </StackPanel>
+
+            <!-- Only shown when the profile already has a password -->
+            <StackPanel x:Name="CurrentPasswordRow" Style="{StaticResource SettingRow}">
+                <TextBlock Text="Current password" Style="{StaticResource SettingLabel}"/>
+                <PasswordBox x:Name="CurrentPasswordBox" Width="220"/>
+            </StackPanel>
+
+            <StackPanel Style="{StaticResource SettingRow}">
+                <TextBlock Text="New password" Style="{StaticResource SettingLabel}"/>
+                <PasswordBox x:Name="NewPasswordBox" Width="220"/>
+            </StackPanel>
+
+            <StackPanel Style="{StaticResource SettingRow}">
+                <TextBlock Text="Confirm new password" Style="{StaticResource SettingLabel}"/>
+                <PasswordBox x:Name="ConfirmPasswordBox" Width="220"/>
+            </StackPanel>
+
+            <StackPanel Style="{StaticResource SettingRow}">
+                <TextBlock Text="" Style="{StaticResource SettingLabel}"/>
+                <Button x:Name="SavePasswordButton"
+                        Content="Save password"
+                        Width="130"
+                        Height="30"
+                        Background="{DynamicResource AccentBrush}"
+                        Foreground="{DynamicResource ButtonTextBrush}"
+                        FontWeight="Bold"/>
+                <TextBlock x:Name="PasswordStatusText"
+                           FontSize="13"
+                           VerticalAlignment="Center"
+                           Margin="12,0,0,0"/>
+            </StackPanel>
+
+            <TextBlock Text="Leave the new password empty to remove the password."
+                       Foreground="{DynamicResource MutedTextBrush}"
+                       FontSize="12"
+                       Margin="230,-6,0,12"/>
+
+            <StackPanel Style="{StaticResource SettingRow}">
+                <TextBlock Text="Delete profile" Style="{StaticResource SettingLabel}"/>
+                <Button x:Name="DeleteProfileButton"
+                        Content="Delete this profile"
+                        Width="150"
+                        Height="30"
+                        Background="{DynamicResource DangerButtonBrush}"
+                        Foreground="{DynamicResource ButtonTextBrush}"
+                        FontWeight="Bold"/>
+            </StackPanel>
+
+            <!-- ===== Appearance ===== -->
+            <TextBlock Text="Appearance" Style="{StaticResource SectionTitle}"/>
+
+            <StackPanel Style="{StaticResource SettingRow}">
+                <TextBlock Text="Theme" Style="{StaticResource SettingLabel}"/>
+                <ComboBox x:Name="ThemeSelector" Style="{StaticResource SettingCombo}">
+                    <ComboBoxItem Content="Dark" Tag="Dark"/>
+                    <ComboBoxItem Content="Light" Tag="Light"/>
+                    <ComboBoxItem Content="Midnight (black)" Tag="Midnight"/>
+                    <ComboBoxItem Content="Ocean" Tag="Ocean"/>
+                    <ComboBoxItem Content="Forest" Tag="Forest"/>
+                    <ComboBoxItem Content="Sunset" Tag="Sunset"/>
+                    <ComboBoxItem Content="Grape" Tag="Grape"/>
+                    <ComboBoxItem Content="Sand (light)" Tag="Sand"/>
+                    <ComboBoxItem Content="High contrast" Tag="HighContrast"/>
+                </ComboBox>
+            </StackPanel>
+
+            <StackPanel Style="{StaticResource SettingRow}">
+                <TextBlock Text="Accent colour" Style="{StaticResource SettingLabel}"/>
+
+                <!-- Colour swatches: Background is the colour, Tag is its saved name -->
+                <StackPanel x:Name="AccentPanel" Orientation="Horizontal">
+                    <StackPanel.Resources>
+                        <Style TargetType="RadioButton">
+                            <Setter Property="GroupName" Value="Accent"/>
+                            <Setter Property="Width" Value="30"/>
+                            <Setter Property="Height" Value="30"/>
+                            <Setter Property="Margin" Value="0,0,8,0"/>
+                            <Setter Property="Cursor" Value="Hand"/>
+                            <Setter Property="ToolTip" Value="{Binding Tag, RelativeSource={RelativeSource Self}}"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="RadioButton">
+                                        <Border x:Name="Ring"
+                                                CornerRadius="15"
+                                                BorderThickness="3"
+                                                BorderBrush="Transparent"
+                                                Padding="2">
+                                            <Border CornerRadius="11" Background="{TemplateBinding Background}"/>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource MutedTextBrush}"/>
+                                            </Trigger>
+                                            <Trigger Property="IsChecked" Value="True">
+                                                <Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource TextBrush}"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </StackPanel.Resources>
+
+                    <RadioButton Tag="Blue" Background="#2563EB"/>
+                    <RadioButton Tag="Purple" Background="#7C3AED"/>
+                    <RadioButton Tag="Pink" Background="#DB2777"/>
+                    <RadioButton Tag="Red" Background="#DC2626"/>
+                    <RadioButton Tag="Orange" Background="#EA580C"/>
+                    <RadioButton Tag="Green" Background="#16A34A"/>
+                    <RadioButton Tag="Teal" Background="#0D9488"/>
+                </StackPanel>
+            </StackPanel>
+
+            <StackPanel Style="{StaticResource SettingRow}">
+                <TextBlock Text="Window size" Style="{StaticResource SettingLabel}"/>
+                <ComboBox x:Name="WindowSizeSelector" Style="{StaticResource SettingCombo}">
+                    <ComboBoxItem Content="Small (900 x 600)" Tag="Small"/>
+                    <ComboBoxItem Content="Medium (1100 x 750)" Tag="Medium"/>
+                    <ComboBoxItem Content="Large (1400 x 900)" Tag="Large"/>
+                    <ComboBoxItem Content="Maximised" Tag="Maximized"/>
+                </ComboBox>
+            </StackPanel>
+
+            <!-- ===== Colours ===== -->
+            <TextBlock Text="Colours" Style="{StaticResource SectionTitle}"/>
+
+            <TextBlock Text="Change any part of the interface. Click a swatch to pick a colour, or type a hex code such as #1E293B and press Enter. Your colours sit on top of the theme above; 'Reset' puts one back to the theme's colour."
+                       Foreground="{DynamicResource MutedTextBrush}"
+                       FontSize="12"
+                       TextWrapping="Wrap"
+                       MaxWidth="640"
+                       HorizontalAlignment="Left"
+                       Margin="0,0,0,12"/>
+
+            <!-- One row per colour (label, swatch, hex box, reset) - built by Settings.ps1 -->
+            <StackPanel x:Name="ColorRowsPanel"/>
+
+            <StackPanel Style="{StaticResource SettingRow}">
+                <TextBlock Text="" Style="{StaticResource SettingLabel}"/>
+                <Button x:Name="ResetColorsButton"
+                        Content="Reset all colours to the theme"
+                        Width="220"
+                        Height="30"
+                        Background="{DynamicResource SecondaryButtonBrush}"
+                        Foreground="{DynamicResource ButtonTextBrush}"
+                        FontWeight="Bold"/>
+            </StackPanel>
+
+            <!-- ===== Game tiles ===== -->
+            <TextBlock Text="Game tiles" Style="{StaticResource SectionTitle}"/>
+
+            <StackPanel Style="{StaticResource SettingRow}">
+                <TextBlock Text="Tile size" Style="{StaticResource SettingLabel}"/>
+                <ComboBox x:Name="TileSizeSelector" Style="{StaticResource SettingCombo}">
+                    <ComboBoxItem Content="Small" Tag="Small"/>
+                    <ComboBoxItem Content="Medium" Tag="Medium"/>
+                    <ComboBoxItem Content="Large" Tag="Large"/>
+                </ComboBox>
+            </StackPanel>
+
+            <StackPanel Style="{StaticResource SettingRow}">
+                <TextBlock Text="Game names" Style="{StaticResource SettingLabel}"/>
+                <CheckBox x:Name="ShowTileNamesCheck" Content="Show the name under each cover"/>
+            </StackPanel>
+
+            <!-- ===== Launch behaviour ===== -->
+            <TextBlock Text="Launch behaviour" Style="{StaticResource SectionTitle}"/>
+
+            <StackPanel Style="{StaticResource SettingRow}">
+                <TextBlock Text="After starting a game" Style="{StaticResource SettingLabel}"/>
+                <ComboBox x:Name="AfterLaunchSelector" Style="{StaticResource SettingCombo}">
+                    <ComboBoxItem Content="Keep this app open" Tag="StayOpen"/>
+                    <ComboBoxItem Content="Minimise this app" Tag="Minimize"/>
+                    <ComboBoxItem Content="Close this app" Tag="Close"/>
+                </ComboBox>
+            </StackPanel>
+
+            <StackPanel Style="{StaticResource SettingRow}">
+                <TextBlock Text="Page shown at startup" Style="{StaticResource SettingLabel}"/>
+                <ComboBox x:Name="StartPageSelector" Style="{StaticResource SettingCombo}">
+                    <ComboBoxItem Content="Home" Tag="Home"/>
+                    <ComboBoxItem Content="Games" Tag="Games"/>
+                    <ComboBoxItem Content="Games - Favorites" Tag="Favorites"/>
+                </ComboBox>
+            </StackPanel>
+
+            <!-- ===== Launchers ===== -->
+            <TextBlock Text="Launchers" Style="{StaticResource SectionTitle}"/>
+
+            <StackPanel Style="{StaticResource SettingRow}">
+                <TextBlock Text="Show these launchers" Style="{StaticResource SettingLabel}" VerticalAlignment="Top"/>
+                <!-- Unticking a launcher hides its button and its games -->
+                <WrapPanel x:Name="LauncherTogglePanel" Width="460">
+                    <WrapPanel.Resources>
+                        <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
+                            <Setter Property="Width" Value="150"/>
+                            <Setter Property="Margin" Value="0,0,0,8"/>
+                        </Style>
+                    </WrapPanel.Resources>
+                    <CheckBox Tag="Steam" Content="Steam"/>
+                    <CheckBox Tag="Epic" Content="Epic Games"/>
+                    <CheckBox Tag="Battle.net" Content="Battle.net"/>
+                    <CheckBox Tag="RSI" Content="RSI Launcher"/>
+                    <CheckBox Tag="Battlestate" Content="Battlestate Games"/>
+                    <CheckBox Tag="Xbox" Content="Xbox"/>
+                </WrapPanel>
+            </StackPanel>
+
+            <StackPanel Style="{StaticResource SettingRow}">
+                <TextBlock Text="Default filter on the Games page" Style="{StaticResource SettingLabel}"/>
+                <ComboBox x:Name="DefaultFilterSelector" Style="{StaticResource SettingCombo}">
+                    <ComboBoxItem Content="All Games" Tag="All"/>
+                    <ComboBoxItem Content="Favorites" Tag="Favorites"/>
+                    <ComboBoxItem Content="Steam" Tag="Steam"/>
+                    <ComboBoxItem Content="Epic Games" Tag="Epic"/>
+                    <ComboBoxItem Content="Battle.net" Tag="Battle.net"/>
+                    <ComboBoxItem Content="RSI Launcher" Tag="RSI"/>
+                    <ComboBoxItem Content="Battlestate Games" Tag="Battlestate"/>
+                    <ComboBoxItem Content="Xbox" Tag="Xbox"/>
+                </ComboBox>
+            </StackPanel>
+
+            <!-- ===== Application ===== -->
+            <TextBlock Text="Application" Style="{StaticResource SectionTitle}"/>
+
+            <TextBlock Text="Test Interface"
+                       Foreground="{DynamicResource SubTextBrush}"
+                       FontSize="14"/>
+
+            <TextBlock Text="Version 1.0"
+                       Foreground="{DynamicResource MutedTextBrush}"
+                       FontSize="12"
+                       Margin="0,5,0,0"/>
+
+        </StackPanel>
+
+    </ScrollViewer>
+
+    <!-- Buttons -->
+    <StackPanel Grid.Row="2" Orientation="Horizontal">
+
+        <Button x:Name="SettingsBackButton"
+                Content="Back"
+                Width="100"
+                Height="35"
+                Background="{DynamicResource AccentBrush}"
+                Foreground="{DynamicResource ButtonTextBrush}"
+                FontWeight="Bold"
+                Margin="0,0,10,0"/>
+
+        <Button x:Name="SettingsResetButton"
+                Content="Reset to defaults"
+                Width="140"
+                Height="35"
+                Background="{DynamicResource SecondaryButtonBrush}"
+                Foreground="{DynamicResource ButtonTextBrush}"
+                FontWeight="Bold"/>
+
+    </StackPanel>
+
+    </Grid>
+
+        <!-- =========================================
+     GAMES PAGE
+     Hidden when the application first starts
+     ========================================= -->
+
+<Grid x:Name="GamesPage"
+      Visibility="Collapsed"
+      Margin="80,90,40,40">
+
+    <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+        <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto"/>
+        <ColumnDefinition Width="*"/>
+    </Grid.ColumnDefinitions>
+
+    <!-- Games Title -->
+    <TextBlock Grid.Row="0"
+               Grid.ColumnSpan="2"
+               Text="Games"
+               Foreground="{DynamicResource TextBrush}"
+               FontSize="26"
+               FontWeight="Bold"
+               Margin="0,0,0,15"/>
+
+    <!-- Search + game count -->
+    <StackPanel Grid.Row="1"
+                Grid.ColumnSpan="2"
+                Orientation="Horizontal"
+                Margin="0,0,0,10">
+
+        <TextBlock Text="Search"
+                   Foreground="{DynamicResource SubTextBrush}"
+                   FontSize="14"
+                   VerticalAlignment="Center"
+                   Margin="0,0,10,0"/>
+
+        <TextBox x:Name="GamesSearchBox"
+                 Width="250"
+                 Height="28"
+                 FontSize="14"
+                 VerticalContentAlignment="Center"
+                 Background="{DynamicResource PanelBrush}"
+                 Foreground="{DynamicResource TextBrush}"
+                 BorderBrush="{DynamicResource BorderBrush}"
+                 CaretBrush="{DynamicResource TextBrush}"/>
+
+        <TextBlock x:Name="GamesCountText"
+                   Foreground="{DynamicResource MutedTextBrush}"
+                   FontSize="12"
+                   VerticalAlignment="Center"
+                   Margin="15,0,0,0"/>
+
+    </StackPanel>
+
+    <!-- Launcher filter buttons (Tag = the Source each one shows) -->
+    <StackPanel x:Name="GamesFilterPanel"
+                Grid.Row="2"
+                Grid.Column="0"
+                Width="190"
+                Margin="0,0,12,15">
+
+        <StackPanel.Resources>
+            <Style TargetType="RadioButton">
+                <Setter Property="GroupName" Value="GameFilter"/>
+                <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                <Setter Property="FontSize" Value="14"/>
+                <Setter Property="FontWeight" Value="Bold"/>
+                <Setter Property="Height" Value="40"/>
+                <Setter Property="Margin" Value="0,0,0,8"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="RadioButton">
+                            <Border x:Name="Box"
+                                    Background="{DynamicResource PanelBrush}"
+                                    BorderBrush="{DynamicResource BorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="4"
+                                    Padding="12,0">
+                                <ContentPresenter VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Box" Property="Background" Value="{DynamicResource HoverBrush}"/>
+                                </Trigger>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="Box" Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                    <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource ButtonTextBrush}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+        </StackPanel.Resources>
+
+        <RadioButton Tag="All" Content="All Games" IsChecked="True"/>
+        <RadioButton Tag="Favorites" Content="&#x2605; Favorites" Margin="0,0,0,20"/>
+        <RadioButton Tag="Steam" Content="Steam"/>
+        <RadioButton Tag="Epic" Content="Epic Games"/>
+        <RadioButton Tag="Battle.net" Content="Battle.net"/>
+        <RadioButton Tag="RSI" Content="RSI Launcher"/>
+        <RadioButton Tag="Battlestate" Content="Battlestate Games"/>
+        <RadioButton Tag="Xbox" Content="Xbox"/>
+
+    </StackPanel>
+
+    <!-- Game Tiles (filled in by Main.ps1) -->
+    <ListBox x:Name="GamesList"
+             Grid.Row="2"
+             Grid.Column="1"
+             Background="{DynamicResource PanelBrush}"
+             BorderBrush="{DynamicResource BorderBrush}"
+             Padding="6"
+             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+             Margin="0,0,0,15">
+
+        <!-- Lay tiles out left-to-right, wrapping onto new rows -->
+        <ListBox.ItemsPanel>
+            <ItemsPanelTemplate>
+                <WrapPanel/>
+            </ItemsPanelTemplate>
+        </ListBox.ItemsPanel>
+
+        <!-- Tile frame: accent outline when selected, grey on hover -->
+        <ListBox.ItemContainerStyle>
+            <Style TargetType="ListBoxItem">
+                <Setter Property="Margin" Value="5"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ListBoxItem">
+                            <Border x:Name="Frame"
+                                    BorderThickness="3"
+                                    BorderBrush="Transparent"
+                                    CornerRadius="6">
+                                <ContentPresenter/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource MutedTextBrush}"/>
+                                </Trigger>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+        </ListBox.ItemContainerStyle>
+
+        <!-- One tile: cover image (name shown on it if there's no image), optional name caption below -->
+        <ListBox.ItemTemplate>
+            <DataTemplate>
+                <StackPanel ToolTip="{Binding Name}">
+                <Grid Width="{DynamicResource TileWidth}" Height="{DynamicResource TileHeight}">
+                    <Border Background="{DynamicResource TilePlaceholderBrush}" CornerRadius="3"/>
+                    <TextBlock Text="{Binding Name}"
+                               Foreground="{DynamicResource TextBrush}"
+                               FontSize="13"
+                               FontWeight="Bold"
+                               TextWrapping="Wrap"
+                               TextAlignment="Center"
+                               VerticalAlignment="Center"
+                               Margin="8"/>
+                    <Image Source="{Binding Image}"
+                           Stretch="Uniform"
+                           RenderOptions.BitmapScalingMode="HighQuality"/>
+
+                    <!-- Favorite star: gold when favorited, outline on hover -->
+                    <Button Tag="FavoriteStar"
+                            Width="30"
+                            Height="30"
+                            Margin="4"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Top"
+                            Cursor="Hand"
+                            Focusable="False"
+                            ToolTip="Add to / remove from Favorites">
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding IsFavorite}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Background="#CC0F172A" CornerRadius="15">
+                                    <TextBlock x:Name="Icon"
+                                               Text="&#x2606;"
+                                               Foreground="#E2E8F0"
+                                               FontSize="18"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding IsFavorite}" Value="True">
+                                        <Setter TargetName="Icon" Property="Text" Value="&#x2605;"/>
+                                        <Setter TargetName="Icon" Property="Foreground" Value="{DynamicResource FavoriteStarBrush}"/>
+                                    </DataTrigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </Grid>
+
+                <!-- Name caption (Settings > Game names) -->
+                <TextBlock Text="{Binding Name}"
+                           Width="{DynamicResource TileWidth}"
+                           Visibility="{DynamicResource TileNameVisibility}"
+                           Foreground="{DynamicResource SubTextBrush}"
+                           FontSize="12"
+                           TextTrimming="CharacterEllipsis"
+                           TextAlignment="Center"
+                           Margin="0,4,0,0"/>
+                </StackPanel>
+            </DataTemplate>
+        </ListBox.ItemTemplate>
+
+    </ListBox>
+
+    <!-- Buttons -->
+    <StackPanel Grid.Row="3" Grid.ColumnSpan="2" Orientation="Horizontal">
+
+        <Button x:Name="GamesPlayButton"
+                Content="Play"
+                Width="100"
+                Height="35"
+                Background="{DynamicResource PlayButtonBrush}"
+                Foreground="{DynamicResource ButtonTextBrush}"
+                FontWeight="Bold"
+                Margin="0,0,10,0"/>
+
+        <Button x:Name="GamesRefreshButton"
+                Content="Refresh"
+                Width="100"
+                Height="35"
+                Background="{DynamicResource SecondaryButtonBrush}"
+                Foreground="{DynamicResource ButtonTextBrush}"
+                FontWeight="Bold"
+                Margin="0,0,10,0"/>
+
+        <Button x:Name="GamesBackButton"
+                Content="Back"
+                Width="100"
+                Height="35"
+                Background="{DynamicResource AccentBrush}"
+                Foreground="{DynamicResource ButtonTextBrush}"
+                FontWeight="Bold"/>
+
+    </StackPanel>
+
+    </Grid>
+
+        <!-- =========================================
+     SIGN-IN PAGE
+     Covers the whole window (it's last, so it sits on top of everything).
+     Shown at startup and when switching profile. Driven by Profiles.ps1.
+     ========================================= -->
+
+<Grid x:Name="LoginPage"
+      Visibility="Collapsed"
+      Background="{DynamicResource BackgroundBrush}">
+
+    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="900">
+
+        <TextBlock Text="Test Interface"
+                   Foreground="{DynamicResource MutedTextBrush}"
+                   FontSize="16"
+                   FontWeight="Bold"
+                   HorizontalAlignment="Center"/>
+
+        <!-- Uses the custom font from the Fonts folder (same as the Home greeting) -->
+        <TextBlock x:Name="LoginTitle"
+                   Text="Who's playing?"
+                   FontFamily="{DynamicResource WelcomeFont}"
+                   Foreground="{DynamicResource TextBrush}"
+                   FontSize="56"
+                   HorizontalAlignment="Center"
+                   Margin="0,4,0,25"/>
+
+        <!-- Profile cards + "Add profile" card -->
+        <WrapPanel x:Name="ProfileCardsPanel" HorizontalAlignment="Center"/>
+
+        <!-- Password prompt for a protected profile -->
+        <StackPanel x:Name="LoginPasswordPanel" Visibility="Collapsed" Width="320">
+            <TextBlock x:Name="LoginPasswordLabel" Style="{StaticResource FormLabel}"/>
+            <PasswordBox x:Name="LoginPasswordBox"/>
+            <TextBlock x:Name="LoginErrorText"
+                       Foreground="{DynamicResource ErrorTextBrush}"
+                       FontSize="13"
+                       Margin="0,6,0,0"/>
+            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                <Button x:Name="LoginSignInButton"
+                        Content="Sign in"
+                        Width="110"
+                        Height="35"
+                        Background="{DynamicResource AccentBrush}"
+                        Foreground="{DynamicResource ButtonTextBrush}"
+                        FontWeight="Bold"
+                        Margin="0,0,10,0"/>
+                <Button x:Name="LoginBackButton"
+                        Content="Back"
+                        Width="110"
+                        Height="35"
+                        Background="{DynamicResource SecondaryButtonBrush}"
+                        Foreground="{DynamicResource ButtonTextBrush}"
+                        FontWeight="Bold"/>
+            </StackPanel>
+        </StackPanel>
+
+        <!-- New profile form -->
+        <StackPanel x:Name="CreateProfilePanel" Visibility="Collapsed" Width="320">
+            <TextBlock Text="Profile name" Style="{StaticResource FormLabel}"/>
+            <TextBox x:Name="NewProfileNameBox" MaxLength="24"/>
+
+            <TextBlock Text="Password (optional)" Style="{StaticResource FormLabel}"/>
+            <PasswordBox x:Name="NewProfilePasswordBox"/>
+
+            <TextBlock Text="Confirm password" Style="{StaticResource FormLabel}"/>
+            <PasswordBox x:Name="NewProfileConfirmBox"/>
+
+            <TextBlock Text="Leave both password boxes empty for a profile without a password."
+                       Foreground="{DynamicResource MutedTextBrush}"
+                       FontSize="12"
+                       TextWrapping="Wrap"
+                       Margin="0,6,0,0"/>
+
+            <TextBlock x:Name="CreateProfileError"
+                       Foreground="{DynamicResource ErrorTextBrush}"
+                       FontSize="13"
+                       TextWrapping="Wrap"
+                       Margin="0,6,0,0"/>
+
+            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                <Button x:Name="CreateProfileButton"
+                        Content="Create profile"
+                        Width="130"
+                        Height="35"
+                        Background="{DynamicResource AccentBrush}"
+                        Foreground="{DynamicResource ButtonTextBrush}"
+                        FontWeight="Bold"
+                        Margin="0,0,10,0"/>
+                <Button x:Name="CreateProfileCancelButton"
+                        Content="Cancel"
+                        Width="110"
+                        Height="35"
+                        Background="{DynamicResource SecondaryButtonBrush}"
+                        Foreground="{DynamicResource ButtonTextBrush}"
+                        FontWeight="Bold"/>
+            </StackPanel>
+        </StackPanel>
+
+    </StackPanel>
+
+    </Grid>
+
+</Grid>
+
+</Window>
