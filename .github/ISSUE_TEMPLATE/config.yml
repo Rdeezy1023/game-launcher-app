@@ -7,5 +7,5 @@ contact_links:
     url: https://github.com/Rdeezy1023/game-launcher-app#troubleshooting
     about: Common problems and how to fix them, in the README.
   - name: Report a security vulnerability
-    url: https://github.com/Rdeezy1023/game-launcher-app/security/advisories/new
-    about: Please report security problems privately here, not in a public issue.
+    url: https://github.com/Rdeezy1023/game-launcher-app/blob/main/SECURITY.md
+    about: Please read this before reporting a security problem. Don't post details in a public issue.

@@ -30,7 +30,7 @@ Issues are public. Before attaching a log or screenshot, check it for anything y
 
 Never post passwords, and never attach your `Profiles` folder or `profiles.json`.
 
-**Security problems** should be reported privately instead of in an issue. See [SECURITY.md](SECURITY.md).
+**Security problems:** don't post their details in an issue. See [SECURITY.md](SECURITY.md) for how to report them.
 
 ## Suggesting a feature
 

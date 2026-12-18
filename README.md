@@ -357,7 +357,7 @@ The shared app is just `GameLauncher.exe`. The other files are its source, in yo
 - While a password-protected profile **stays signed in**, anyone opening the app gets in. Use **Switch profile** to lock it.
 - The play time tracker only reads **which programs are running** (their file paths). It reads nothing else from them.
 - Uninstalling always goes through the game's own launcher or uninstaller, after you confirm.
-- **Found a security problem?** Please report it privately, not in a public issue. See [SECURITY.md](https://github.com/Rdeezy1023/game-launcher-app/blob/main/SECURITY.md).
+- **Found a security problem?** Please don't post its details in a public issue. See [SECURITY.md](https://github.com/Rdeezy1023/game-launcher-app/blob/main/SECURITY.md).
 
 ---
 

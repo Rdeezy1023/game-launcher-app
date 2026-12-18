@@ -13,13 +13,12 @@ Only the latest release gets security fixes. Please update before reporting a pr
 
 **Please don't report security problems in a public issue.** Issues are visible to everyone, so a public report could put other users at risk before there's a fix.
 
-Instead, report it privately through GitHub:
+Instead:
 
-1. Open the repository's [**Security** tab](https://github.com/Rdeezy1023/game-launcher-app/security).
-2. Click **Report a vulnerability** ([direct link](https://github.com/Rdeezy1023/game-launcher-app/security/advisories/new)).
-3. Fill in the form. Only you and the maintainer can see it.
+1. [Open a new issue](https://github.com/Rdeezy1023/game-launcher-app/issues/new/choose) titled **"Security report"** that says only that you've found a security problem and which part of the app it's in (for example "profiles" or "cover downloads"). **Don't include any details of the problem.**
+2. The maintainer will reply in the issue to arrange a private way for you to send the details.
 
-Please include:
+When you send the details, please include:
 
 - The **app version** (Settings › Application) and **Windows version**.
 - **What the problem is** and what someone could do with it.
@@ -28,7 +27,7 @@ Please include:
 
 ## What to expect
 
-- Your report will be read and you'll get a reply in the private report. This is a spare-time project, so it may take a little while.
+- Your report will be read and you'll get a reply. This is a spare-time project, so it may take a little while.
 - If the problem is confirmed, it'll be fixed in a new release, and the release notes will mention the fix once it's out. You'll be credited if you'd like to be.
 - Please give a reasonable amount of time for a fix before sharing details publicly.
 
