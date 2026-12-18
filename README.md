@@ -31,6 +31,7 @@ Windows may show "Windows protected your PC", because the app isn't code-signed.
 - [Privacy and security](#privacy-and-security)
 - [Troubleshooting](#troubleshooting)
 - [Known limitations](#known-limitations)
+- [Reporting bugs and suggestions](#reporting-bugs-and-suggestions)
 - [License](#license)
 
 ---
@@ -375,6 +376,10 @@ The shared app is just `TestInterface.exe`. The other files are its source, in y
 - Play time from before you started using the app is only available where a game or launcher left logs (see [Play time and history](#play-time-and-history)).
 - **Unity games** and **Epic launches** only provide dates, not session lengths.
 - Steam's app cache format is undocumented; a future Steam update could reduce the not-installed Steam games shown.
+
+## Reporting bugs and suggestions
+
+Found a bug, or have an idea? [Open an issue](https://github.com/Rdeezy1023/game-launcher-app/issues/new). See [CONTRIBUTING.md](https://github.com/Rdeezy1023/game-launcher-app/blob/main/CONTRIBUTING.md) for what to include and how to keep personal information out of logs. Code contributions (pull requests) aren't accepted at the moment.
 
 ## License
 
