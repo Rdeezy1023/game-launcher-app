@@ -166,33 +166,37 @@ foreach ($n in "DetailsHero", "DetailsCover", "DetailsCoverName", "DetailsTitle"
 # -----------------------------------------
 
 $FontsFolder = Join-Path $ScriptDirectory "Fonts"
+$WelcomeFontFiles = @(Get-ChildItem $FontsFolder -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in ".ttf", ".otf" } | ForEach-Object Name)
 
 # Packed in the .exe: WPF can only load fonts from files, so the font is copied to the data
-# folder (AppFonts) each start, replacing whatever is there
+# folder (AppFonts) each start. Fonts left there by an older version (a file Windows' font cache
+# still has open can't be deleted) are ignored: only the fonts packed in this .exe are used.
 if ($AppFiles) {
     $FontsFolder = Join-Path $DataFolder "AppFonts"
+    $WelcomeFontFiles = @($AppFiles.Keys | Where-Object { $_ -like "Fonts/*" -and $_ -match '\.(ttf|otf)$' } | ForEach-Object { Split-Path $_ -Leaf })
     try {
         $null = New-Item -ItemType Directory -Force $FontsFolder
-        Get-ChildItem $FontsFolder -File -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
+        Get-ChildItem $FontsFolder -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -notin $WelcomeFontFiles } |
+            Remove-Item -Force -ErrorAction SilentlyContinue
         foreach ($name in @($AppFiles.Keys | Where-Object { $_ -like "Fonts/*" })) {
-            [IO.File]::WriteAllBytes((Join-Path $FontsFolder (Split-Path $name -Leaf)), [byte[]]$AppFiles[$name])
+            $target = Join-Path $FontsFolder (Split-Path $name -Leaf)
+            try { [IO.File]::WriteAllBytes($target, [byte[]]$AppFiles[$name]) } catch { }   # in use from last time: same font, keep it
         }
     } catch { }
 }
 
 function Set-WelcomeFont {
 
-    if (-not (Test-Path $FontsFolder)) { return }
-    $hasFontFile = Get-ChildItem $FontsFolder -File | Where-Object { $_.Extension -in ".ttf", ".otf" }
-    if (-not $hasFontFile) { return }
-
-    try {
-        # WPF can load fonts straight from a folder without installing them
-        $folderUri = [Uri]("file:///" + $FontsFolder.Replace('\', '/') + "/")
-        $family = [System.Windows.Media.Fonts]::GetFontFamilies($folderUri) |
-                  Sort-Object Source | Select-Object -First 1
-        if ($family) { $Window.Resources["WelcomeFont"] = [System.Windows.Media.FontFamily]$family }
-    } catch { }   # unreadable font: keep the default
+    # The first font file (alphabetically) of this version's fonts - never a leftover file
+    foreach ($file in $WelcomeFontFiles | Sort-Object) {
+        $path = Join-Path $FontsFolder $file
+        if (-not (Test-Path -LiteralPath $path)) { continue }
+        try {
+            # WPF can load a font straight from its file without installing it
+            $family = [System.Windows.Media.Fonts]::GetFontFamilies([Uri]$path) | Select-Object -First 1
+            if ($family) { $Window.Resources["WelcomeFont"] = [System.Windows.Media.FontFamily]$family; return }
+        } catch { }   # unreadable font: try the next, else keep the default
+    }
 
 }
 

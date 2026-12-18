@@ -40,7 +40,7 @@ All notable changes to the app, newest first. Each version lists **Added**, **Ch
 
 ### Changed
 - Settings › Application shows **Version 1.7**.
-- **New greeting font: Kaushan Script** (SIL Open Font License, `Fonts\OFL.txt`), a free brush script that may be shared. It replaces Awesome, which is licensed for personal use only, so the app can be shared and published openly.
+- **New greeting font: Kaushan Script** (SIL Open Font License, `Fonts\OFL.txt`), a free brush script that may be shared. It replaces Awesome, which is licensed for personal use only, so the app can be shared and published openly. The app now uses only the font packed in its own `.exe`, even if an older version's font is still in the data folder's `AppFonts`.
 
 ### Fixed
 - The details page's **Last played** shows "Today" and "Yesterday" with a capital letter.
