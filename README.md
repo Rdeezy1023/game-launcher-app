@@ -4,7 +4,11 @@
 
 A Windows desktop app (PowerShell + WPF) that brings all your PC games together in one place: Steam, Epic Games, the EA app, Xbox, Battle.net, Battlestate Games, the Rockstar Games Launcher, the RSI Launcher and any game you add yourself. It shows them as cover-art tiles, launches, installs and uninstalls them, and tracks how long you play, with a separate profile for each person who uses the PC.
 
-![The Games page: cover tiles from Steam, Epic, the RSI Launcher, Rockstar and Battle.net, with a filter button for each launcher](https://raw.githubusercontent.com/Rdeezy1023/game-launcher-app/main/docs/screenshot-games.png)
+![Game Launcher's Games page: cover tiles from Steam, the RSI Launcher, Rockstar, Battle.net and more, recently played first, with gold stars on favourites and a filter button for each launcher](https://raw.githubusercontent.com/Rdeezy1023/game-launcher-app/main/docs/screenshot-games.png)
+
+<img src="https://raw.githubusercontent.com/Rdeezy1023/game-launcher-app/main/docs/screenshot-signin.png" width="440" alt="Game Launcher's sign-in screen: Who's playing? with a profile picture for each person and Add profile">
+
+*The Games page, and the "Who's playing?" sign-in screen with a profile for each person who uses the PC.*
 
 ## Download
 
