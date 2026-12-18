@@ -1,0 +1,65 @@
+name: Suggestion
+description: An idea for a new feature or improvement, or a launcher, game or cover to add
+title: "[Suggestion]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea! Please search the [existing issues](https://github.com/Rdeezy1023/game-launcher-app/issues?q=is%3Aissue) first, in case someone has already suggested it.
+
+        This is a spare-time project, so not every suggestion can be added, but every one is read.
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of suggestion?
+      options:
+        - New feature
+        - Improvement to something that already exists
+        - Support for another launcher
+        - A game that isn't detected or has no cover
+        - Something else
+    validations:
+      required: true
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: What would you like the app to do?
+    validations:
+      required: true
+
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it would help
+      description: What problem would it solve for you, or what would it make easier?
+
+  - type: input
+    id: where
+    attributes:
+      label: Where in the app?
+      description: For example the Games page, a game's details page, the Stats page or Settings.
+
+  - type: textarea
+    id: launcher-details
+    attributes:
+      label: Launcher or game details
+      description: For a launcher or game, give its name and, if you know it, the folder where it's installed. Remove your Windows user name from paths.
+      placeholder: "Ubisoft Connect - C:\\Program Files (x86)\\Ubisoft\\Ubisoft Game Launcher"
+
+  - type: textarea
+    id: examples
+    attributes:
+      label: Examples or mock-ups
+      description: Screenshots of other apps that do this well, or a sketch of how it could look. Drag images into this box.
+
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Before submitting
+      options:
+        - label: I agree that my suggestion may be used to improve the app, with no obligation or payment to me (see CONTRIBUTING.md).
+          required: true

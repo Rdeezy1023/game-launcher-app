@@ -1,0 +1,92 @@
+name: Bug report
+description: Something in the app doesn't work as it should
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a problem! Before you start, please check that you have the [latest version](https://github.com/Rdeezy1023/game-launcher-app/releases/latest), try **Refresh** on the Games page, and search the [existing issues](https://github.com/Rdeezy1023/game-launcher-app/issues?q=is%3Aissue).
+
+        **Issues are public.** Don't include passwords, and remove anything personal (such as your Windows user name in folder paths) from logs and screenshots.
+
+  - type: input
+    id: app-version
+    attributes:
+      label: App version
+      description: Shown at Settings › Application.
+      placeholder: "1.7"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: windows-version
+    attributes:
+      label: Windows version
+      options:
+        - Windows 11
+        - Windows 10
+        - Not sure
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part of the app?
+      options:
+        - Games list or game detection
+        - Covers or banners
+        - Play time or history
+        - Launching, installing or uninstalling a game
+        - Stats page
+        - Profiles
+        - Settings or Start with Windows
+        - The app won't open or shows an error
+        - Something else
+    validations:
+      required: true
+
+  - type: input
+    id: launcher-game
+    attributes:
+      label: Launcher and game
+      description: If it's about a specific game, which launcher is it from and what's it called?
+      placeholder: "Battle.net - Hearthstone"
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the problem. What did you expect to happen instead?
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: If you can, list the steps that make it happen.
+      placeholder: |
+        1. Open the Games page
+        2. Click on ...
+        3. See ...
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs and screenshots
+      description: |
+        For problems with games, covers or play time, attach `GameScan.log`. If the app won't open, attach `Launcher.log`. Both are in your data folder: **Settings › Application › Open my data folder**, or `%LOCALAPPDATA%\TestInterface`. Drag files or screenshots into this box.
+
+        Never attach your `Profiles` folder or `profiles.json`.
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I'm using the latest version and pressed Refresh.
+          required: true
+        - label: I've removed passwords and personal information from what I'm sharing.
+          required: true
