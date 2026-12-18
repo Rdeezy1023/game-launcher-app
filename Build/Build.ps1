@@ -81,7 +81,7 @@ if ($Zip) {
     New-Item -ItemType Directory $staging | Out-Null
 
     # Just the .exe (everything else is packed inside it) and the two documents
-    foreach ($f in "TestInterface.exe", "README.md", "CHANGELOG.md") { $p = Join-Path $appDir $f; if (Test-Path $p) { Copy-Item $p $staging } }
+    foreach ($f in "TestInterface.exe", "README.md", "CHANGELOG.md", "LICENSE") { $p = Join-Path $appDir $f; if (Test-Path $p) { Copy-Item $p $staging } }
 
     if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
     Compress-Archive -Path (Join-Path $staging "*") -DestinationPath $zipPath
