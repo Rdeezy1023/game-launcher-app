@@ -30,6 +30,8 @@ Issues are public. Before attaching a log or screenshot, check it for anything y
 
 Never post passwords, and never attach your `Profiles` folder or `profiles.json`.
 
+**Security problems** should be reported privately instead of in an issue. See [SECURITY.md](SECURITY.md).
+
 ## Suggesting a feature
 
 [Open a new issue](https://github.com/Rdeezy1023/game-launcher-app/issues/new) and describe:

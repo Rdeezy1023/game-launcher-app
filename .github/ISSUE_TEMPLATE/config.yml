@@ -6,3 +6,6 @@ contact_links:
   - name: Troubleshooting guide
     url: https://github.com/Rdeezy1023/game-launcher-app#troubleshooting
     about: Common problems and how to fix them, in the README.
+  - name: Report a security vulnerability
+    url: https://github.com/Rdeezy1023/game-launcher-app/security/advisories/new
+    about: Please report security problems privately here, not in a public issue.
