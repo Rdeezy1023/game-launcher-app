@@ -1,6 +1,6 @@
 # Game Launcher
 
-**Version 1.7** · see [CHANGELOG.md](CHANGELOG.md) for what's new in each version.
+**Version 1.8** · see [CHANGELOG.md](CHANGELOG.md) for what's new in each version.
 
 A Windows desktop app (PowerShell + WPF) that brings all your PC games together in one place: Steam, Epic Games, the EA app, Xbox, Battle.net, Battlestate Games, the Rockstar Games Launcher, the RSI Launcher and any game you add yourself. It shows them as cover-art tiles, launches, installs and uninstalls them, and tracks how long you play, with a separate profile for each person who uses the PC.
 
@@ -8,7 +8,7 @@ A Windows desktop app (PowerShell + WPF) that brings all your PC games together 
 
 ## Download
 
-**[Download the latest version](https://github.com/Rdeezy1023/game-launcher-app/releases/latest)** from the Releases page. The current version, 1.7.0, can also be [downloaded directly as a zip](https://github.com/Rdeezy1023/game-launcher-app/releases/download/v1.7.0/TestInterface-1.7.0.zip) (0.2 MB).
+**[Download the latest version](https://github.com/Rdeezy1023/game-launcher-app/releases/latest)** from the Releases page. The current version, 1.8.0, can also be [downloaded directly as a zip](https://github.com/Rdeezy1023/game-launcher-app/releases/download/v1.8.0/GameLauncher-1.8.0.zip) (0.2 MB).
 
 1. Unzip it anywhere.
 2. Double-click **`GameLauncher.exe`** (named `TestInterface.exe` in version 1.7.0 and earlier). Nothing to install.

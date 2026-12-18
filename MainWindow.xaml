@@ -593,7 +593,7 @@
                        Foreground="{DynamicResource SubTextBrush}"
                        FontSize="14"/>
 
-            <TextBlock Text="Version 1.7"
+            <TextBlock Text="Version 1.8"
                        Foreground="{DynamicResource MutedTextBrush}"
                        FontSize="12"
                        Margin="0,5,0,0"/>

@@ -1,10 +1,10 @@
 # Changelog
 
-All notable changes to the app, newest first. Each version lists **Added**, **Changed**, **Removed** and **Fixed** where relevant. Versions up to 1.7 were released as **Test Interface** (`TestInterface.exe`); their entries keep the names used at the time.
+All notable changes to the app, newest first. Each version lists **Added**, **Changed**, **Removed** and **Fixed** where relevant. Versions 1.0 to 1.7 were released as **Test Interface** (`TestInterface.exe`); their entries keep the names used at the time.
 
 | Version | Date | Highlights |
 |---|---|---|
-| [Unreleased](#unreleased) | | Renamed to Game Launcher (`GameLauncher.exe`); favourites can be changed on the Games page again |
+| [1.8](#18--2026-12-18) | 2026-12-18 | Renamed to Game Launcher (`GameLauncher.exe`); favourites can be changed on the Games page again |
 | [1.7](#17--2026-11-29) | 2026-11-29 | Refresh updates play time and finds missing covers online; Star Citizen on two drives merged; publisher details |
 | [1.6](#16--2026-11-20) | 2026-11-20 | Rockstar Games Launcher games; whole app packed into the `.exe`; 34 new themes |
 | [1.5](#15--2026-11-20) | 2026-11-20 | All personal data kept outside the app folder; a copied app starts like a first run |
@@ -16,7 +16,7 @@ All notable changes to the app, newest first. Each version lists **Added**, **Ch
 
 ---
 
-## Unreleased
+## 1.8 – 2026-12-18
 
 ### Added
 - **Favourite games from the Games page again**, as well as through Edit profile (both change the same list):
@@ -25,6 +25,7 @@ All notable changes to the app, newest first. Each version lists **Added**, **Ch
   - A game's details page has the **Add to Favorites** / **Unfavorite** button again.
 
 ### Changed
+- Settings › Application shows **Version 1.8**.
 - **Renamed from Test Interface to Game Launcher.** The program is now `GameLauncher.exe`, the zip is `GameLauncher-<version>.zip`, and the app's name on the Home and Settings pages and in the file's details is Game Launcher.
 - **Your data moves along by itself:** the data folder is now `%LOCALAPPDATA%\GameLauncher`. The first time the renamed app starts, it moves the old `%LOCALAPPDATA%\TestInterface` folder there, with all profiles, settings, favourites, play time and covers. If Windows won't let it move (a file in it is open), it copies it and leaves the old folder in place.
 - **Start with Windows carries over:** an old "TestInterface" start-up entry is replaced with a "GameLauncher" one pointing at the new program, keeping whether it starts minimised and whether it was turned off in Task Manager.
