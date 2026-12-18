@@ -31,6 +31,7 @@ Windows may show "Windows protected your PC", because the app isn't code-signed.
 - [Privacy and security](#privacy-and-security)
 - [Troubleshooting](#troubleshooting)
 - [Known limitations](#known-limitations)
+- [License](#license)
 
 ---
 
@@ -374,3 +375,9 @@ The shared app is just `TestInterface.exe`. The other files are its source, in y
 - Play time from before you started using the app is only available where a game or launcher left logs (see [Play time and history](#play-time-and-history)).
 - **Unity games** and **Epic launches** only provide dates, not session lengths.
 - Steam's app cache format is undocumented; a future Steam update could reduce the not-installed Steam games shown.
+
+## License
+
+Copyright © 2026 Rodney Easterling. All rights reserved. You may view the source here and download and run the released app for your own personal use, but not copy, change or redistribute it without permission. See [LICENSE](https://github.com/Rdeezy1023/game-launcher-app/blob/main/LICENSE) for the full terms.
+
+The greeting font, Kaushan Script, is not covered by this: it's licensed separately under the SIL Open Font License 1.1 (`Fonts\OFL.txt`).
