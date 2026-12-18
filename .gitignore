@@ -2,11 +2,9 @@
 TestInterface.exe
 TestInterface-*.zip
 
-# Fonts: the greeting font is licensed for personal use only, so it isn't shared here.
-# Put any .ttf / .otf you're allowed to use in Fonts\ and Build.ps1 packs it into the .exe;
-# without one, the app uses its normal font.
-Fonts/*.ttf
-Fonts/*.otf
+# Fonts licensed for personal use only (e.g. the old greeting font) - kept out of Fonts\ so the
+# build doesn't pack them, and never uploaded
+Fonts-personal/
 
 # Personal data and logs belong in %LOCALAPPDATA%\TestInterface, never in the repository
 *.log

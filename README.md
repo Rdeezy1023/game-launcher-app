@@ -58,9 +58,9 @@ powershell -ExecutionPolicy Bypass -File .\Build\Build.ps1
 - Stamps the `.exe` with the version shown on the Settings page (`Version x.y` in `MainWindow.xaml`).
 - Makes `AppIcon.ico` if it's missing. Delete it to regenerate it, or replace it with your own `.ico`, then rebuild.
 
-**Zip for sharing:** add `-Zip` to also create `TestInterface-<version>.zip`, ready to unzip and run on another computer. It contains just **`TestInterface.exe`, `README.md` and `CHANGELOG.md`**: no scripts, layout, font or build files (they're inside the `.exe`). None of your data is in the app folder, so none of it can end up in the zip. Check you're allowed to share the font in `Fonts` before sharing publicly, since it's packed into the `.exe`.
+**Zip for sharing:** add `-Zip` to also create `TestInterface-<version>.zip`, ready to unzip and run on another computer. It contains just **`TestInterface.exe`, `README.md` and `CHANGELOG.md`**: no scripts, layout, font or build files (they're inside the `.exe`). None of your data is in the app folder, so none of it can end up in the zip.
 
-**Font:** the greeting font isn't included in the GitHub repository (its licence is for personal use only). Put any `.ttf` or `.otf` font you're allowed to use in the `Fonts` folder before building and it's used for the greeting. Without one, the app uses its normal font.
+**Font:** the Home greeting uses **Kaushan Script** by Impallari Type, from `Fonts`. It's free under the SIL Open Font License 1.1 (`Fonts\OFL.txt`), which allows sharing it and packing it into the `.exe`. To use another font, put its `.ttf` or `.otf` in `Fonts` instead (only one font file there) and rebuild. Check its licence allows sharing before you share the app. Without a font file, the greeting uses Bahnschrift, built into Windows.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\Build\Build.ps1 -Zip
