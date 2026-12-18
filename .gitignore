@@ -1,0 +1,16 @@
+# Built by Build\Build.ps1 - rebuild from the source instead of storing them
+TestInterface.exe
+TestInterface-*.zip
+
+# Fonts: the greeting font is licensed for personal use only, so it isn't shared here.
+# Put any .ttf / .otf you're allowed to use in Fonts\ and Build.ps1 packs it into the .exe;
+# without one, the app uses its normal font.
+Fonts/*.ttf
+Fonts/*.otf
+
+# Personal data and logs belong in %LOCALAPPDATA%\TestInterface, never in the repository
+*.log
+CustomGames.json
+GameArt/
+ArtCache/
+Profiles/

@@ -12,6 +12,7 @@ function Get-DefaultSettings {
     @{
         Theme           = "Dark"       # a key of $Themes
         Accent          = "Blue"       # a key of $AccentColors
+        UseThemeAccent  = $false       # true: a colour-combination theme's own accent instead of Accent
         ColorOverrides  = @{}          # your own colours, e.g. @{ BackgroundBrush = "#101820" }
         WindowSize      = "Medium"     # Small / Medium / Large / Maximized
         TileSize        = "Medium"     # Small / Medium / Large
@@ -19,6 +20,8 @@ function Get-DefaultSettings {
         AfterLaunch     = "StayOpen"   # StayOpen / Minimize / Close
         StartPage       = "Home"       # Home / Games / Favorites
         HiddenLaunchers = @()          # e.g. @("Epic", "Xbox")
+        ShowNotInstalled = $true       # show games you own but haven't installed (Games page checkbox)
+        SortBy          = "Name"       # Name / MostPlayed / RecentlyPlayed (Games page Sort box)
         DefaultFilter   = "All"        # All / Favorites / a launcher
     }
 }
@@ -70,7 +73,273 @@ $Themes = @{
         TextBrush = "#FFFFFF"; SubTextBrush = "#FFFFFF"; MutedTextBrush = "#FFFF00"
         TilePlaceholderBrush = "#333333"; SecondaryButtonBrush = "#333333"
     }
+
+    # ----- Colour-combination themes -----
+    # These also bring their own accent (selected buttons) and Welcome-name colours, so the
+    # combination is part of the theme. Picking an accent swatch afterwards still replaces it.
+
+    # Dark
+    Cyberpunk = @{
+        BackgroundBrush = "#0D0221"; PanelBrush = "#1A0B3B"; BorderBrush = "#3A1C71"; HoverBrush = "#2B1259"
+        TextBrush = "#F5F3FF"; SubTextBrush = "#E0C3FC"; MutedTextBrush = "#A98BD4"
+        TilePlaceholderBrush = "#3A1C71"; SecondaryButtonBrush = "#3A1C71"
+        AccentBrush = "#E11D74"; GreetingBrush = "#05D9E8"
+    }
+    Synthwave = @{
+        BackgroundBrush = "#1B1035"; PanelBrush = "#2A1B4E"; BorderBrush = "#47307A"; HoverBrush = "#3A2766"
+        TextBrush = "#FFF5FB"; SubTextBrush = "#FBC7E8"; MutedTextBrush = "#B892C9"
+        TilePlaceholderBrush = "#47307A"; SecondaryButtonBrush = "#47307A"
+        AccentBrush = "#D61F73"; GreetingBrush = "#FFB703"
+    }
+    Nightshade = @{
+        BackgroundBrush = "#181825"; PanelBrush = "#24243A"; BorderBrush = "#3A3A5A"; HoverBrush = "#30304C"
+        TextBrush = "#F4F4FB"; SubTextBrush = "#D4D4EE"; MutedTextBrush = "#9A9AC0"
+        TilePlaceholderBrush = "#3A3A5A"; SecondaryButtonBrush = "#3A3A5A"
+        AccentBrush = "#7C5CE0"; GreetingBrush = "#F472B6"
+    }
+    Arctic = @{
+        BackgroundBrush = "#1F2530"; PanelBrush = "#2B3342"; BorderBrush = "#3E4859"; HoverBrush = "#3A4354"
+        TextBrush = "#ECEFF4"; SubTextBrush = "#D0D7E2"; MutedTextBrush = "#9AA5B8"
+        TilePlaceholderBrush = "#3E4859"; SecondaryButtonBrush = "#4C566A"
+        AccentBrush = "#3B78B5"; GreetingBrush = "#88C0D0"
+    }
+    Royal = @{
+        BackgroundBrush = "#0B1033"; PanelBrush = "#141B4D"; BorderBrush = "#26307A"; HoverBrush = "#1F2766"
+        TextBrush = "#EEF2FF"; SubTextBrush = "#C7D2FE"; MutedTextBrush = "#8C96D0"
+        TilePlaceholderBrush = "#26307A"; SecondaryButtonBrush = "#26307A"
+        AccentBrush = "#4F46E5"; GreetingBrush = "#FACC15"
+    }
+    DeepSea = @{
+        BackgroundBrush = "#021B2B"; PanelBrush = "#06293F"; BorderBrush = "#0E4060"; HoverBrush = "#0B3652"
+        TextBrush = "#E6FFFA"; SubTextBrush = "#B2F5EA"; MutedTextBrush = "#78AFBA"
+        TilePlaceholderBrush = "#0E4060"; SecondaryButtonBrush = "#0E4060"
+        AccentBrush = "#0F766E"; GreetingBrush = "#2DD4BF"
+    }
+    EmeraldGold = @{
+        BackgroundBrush = "#052E24"; PanelBrush = "#0A3D31"; BorderBrush = "#155E4B"; HoverBrush = "#11503F"
+        TextBrush = "#ECFDF5"; SubTextBrush = "#C6F0DC"; MutedTextBrush = "#86BFA8"
+        TilePlaceholderBrush = "#155E4B"; SecondaryButtonBrush = "#155E4B"
+        AccentBrush = "#047857"; GreetingBrush = "#FBBF24"
+    }
+    Toxic = @{
+        BackgroundBrush = "#0A0F0A"; PanelBrush = "#121A12"; BorderBrush = "#1F331F"; HoverBrush = "#1A2B1A"
+        TextBrush = "#F0FFF0"; SubTextBrush = "#C8F7C5"; MutedTextBrush = "#86B086"
+        TilePlaceholderBrush = "#1F331F"; SecondaryButtonBrush = "#2A422A"
+        AccentBrush = "#4D7C0F"; GreetingBrush = "#A3E635"
+    }
+    Crimson = @{
+        BackgroundBrush = "#14080A"; PanelBrush = "#220E12"; BorderBrush = "#3D1A20"; HoverBrush = "#33151A"
+        TextBrush = "#FFF1F2"; SubTextBrush = "#FECDD3"; MutedTextBrush = "#C68C95"
+        TilePlaceholderBrush = "#3D1A20"; SecondaryButtonBrush = "#4A2028"
+        AccentBrush = "#BE123C"; GreetingBrush = "#FB7185"
+    }
+    Ember = @{
+        BackgroundBrush = "#18181B"; PanelBrush = "#27272A"; BorderBrush = "#3F3F46"; HoverBrush = "#333338"
+        TextBrush = "#FAFAFA"; SubTextBrush = "#D4D4D8"; MutedTextBrush = "#A1A1AA"
+        TilePlaceholderBrush = "#3F3F46"; SecondaryButtonBrush = "#3F3F46"
+        AccentBrush = "#C2410C"; GreetingBrush = "#FB923C"
+    }
+    Coffee = @{
+        BackgroundBrush = "#1C1410"; PanelBrush = "#2A1F18"; BorderBrush = "#45342A"; HoverBrush = "#3A2C23"
+        TextBrush = "#FAF3EB"; SubTextBrush = "#E6D3BF"; MutedTextBrush = "#AE9684"
+        TilePlaceholderBrush = "#45342A"; SecondaryButtonBrush = "#4A3A2E"
+        AccentBrush = "#A35A1F"; GreetingBrush = "#E8B76A"
+    }
+    RoseGold = @{
+        BackgroundBrush = "#1F1416"; PanelBrush = "#2E1E21"; BorderBrush = "#4A3236"; HoverBrush = "#3D282C"
+        TextBrush = "#FFF5F5"; SubTextBrush = "#F5D0C5"; MutedTextBrush = "#BC9C95"
+        TilePlaceholderBrush = "#4A3236"; SecondaryButtonBrush = "#4A3236"
+        AccentBrush = "#A8574B"; GreetingBrush = "#E8B4A0"
+    }
+
+    # Light
+    Mint = @{
+        BackgroundBrush = "#F0FDF4"; PanelBrush = "#FFFFFF"; BorderBrush = "#BBF7D0"; HoverBrush = "#DCFCE7"
+        TextBrush = "#052E16"; SubTextBrush = "#166534"; MutedTextBrush = "#4D7C5F"
+        TilePlaceholderBrush = "#BBF7D0"; SecondaryButtonBrush = "#4D7C5F"
+        AccentBrush = "#15803D"; GreetingBrush = "#0F766E"
+    }
+    Sky = @{
+        BackgroundBrush = "#F0F9FF"; PanelBrush = "#FFFFFF"; BorderBrush = "#BAE6FD"; HoverBrush = "#E0F2FE"
+        TextBrush = "#0C2A43"; SubTextBrush = "#075985"; MutedTextBrush = "#4B7A99"
+        TilePlaceholderBrush = "#BAE6FD"; SecondaryButtonBrush = "#4B7A99"
+        AccentBrush = "#0369A1"; GreetingBrush = "#0284C7"
+    }
+    Lavender = @{
+        BackgroundBrush = "#F5F3FF"; PanelBrush = "#FFFFFF"; BorderBrush = "#DDD6FE"; HoverBrush = "#EDE9FE"
+        TextBrush = "#2E1065"; SubTextBrush = "#5B21B6"; MutedTextBrush = "#7C6AA8"
+        TilePlaceholderBrush = "#DDD6FE"; SecondaryButtonBrush = "#7C6AA8"
+        AccentBrush = "#7C3AED"; GreetingBrush = "#9333EA"
+    }
+    Peach = @{
+        BackgroundBrush = "#FFF7ED"; PanelBrush = "#FFFFFF"; BorderBrush = "#FED7AA"; HoverBrush = "#FFEDD5"
+        TextBrush = "#431407"; SubTextBrush = "#9A3412"; MutedTextBrush = "#A1643F"
+        TilePlaceholderBrush = "#FED7AA"; SecondaryButtonBrush = "#A1643F"
+        AccentBrush = "#C2410C"; GreetingBrush = "#DB2777"
+    }
+    Bubblegum = @{
+        BackgroundBrush = "#FDF2F8"; PanelBrush = "#FFFFFF"; BorderBrush = "#FBCFE8"; HoverBrush = "#FCE7F3"
+        TextBrush = "#500724"; SubTextBrush = "#9D174D"; MutedTextBrush = "#A35C7E"
+        TilePlaceholderBrush = "#FBCFE8"; SecondaryButtonBrush = "#A35C7E"
+        AccentBrush = "#DB2777"; GreetingBrush = "#7C3AED"
+    }
+    Lemon = @{
+        BackgroundBrush = "#FEFCE8"; PanelBrush = "#FFFFFF"; BorderBrush = "#FDE68A"; HoverBrush = "#FEF9C3"
+        TextBrush = "#422006"; SubTextBrush = "#854D0E"; MutedTextBrush = "#8F6B3A"
+        TilePlaceholderBrush = "#FDE68A"; SecondaryButtonBrush = "#8F6B3A"
+        AccentBrush = "#A16207"; GreetingBrush = "#EA580C"
+    }
+
+    # More dark
+    Aurora = @{
+        BackgroundBrush = "#0B1320"; PanelBrush = "#13213A"; BorderBrush = "#24395E"; HoverBrush = "#1C2E4E"
+        TextBrush = "#EAF6FF"; SubTextBrush = "#B9E3F0"; MutedTextBrush = "#86A9C4"
+        TilePlaceholderBrush = "#24395E"; SecondaryButtonBrush = "#24395E"
+        AccentBrush = "#7C3AED"; GreetingBrush = "#34D399"
+    }
+    Galaxy = @{
+        BackgroundBrush = "#0A0A1F"; PanelBrush = "#15153A"; BorderBrush = "#2A2A63"; HoverBrush = "#20204E"
+        TextBrush = "#F3F0FF"; SubTextBrush = "#D6CCFF"; MutedTextBrush = "#9A92CF"
+        TilePlaceholderBrush = "#2A2A63"; SecondaryButtonBrush = "#2A2A63"
+        AccentBrush = "#6D28D9"; GreetingBrush = "#E879F9"
+    }
+    Sapphire = @{
+        BackgroundBrush = "#071330"; PanelBrush = "#0C1F4A"; BorderBrush = "#1C3570"; HoverBrush = "#142B60"
+        TextBrush = "#F0F5FF"; SubTextBrush = "#C9D8F5"; MutedTextBrush = "#91A6CE"
+        TilePlaceholderBrush = "#1C3570"; SecondaryButtonBrush = "#1C3570"
+        AccentBrush = "#1D4ED8"; GreetingBrush = "#CBD5E1"
+    }
+    Tropical = @{
+        BackgroundBrush = "#04201F"; PanelBrush = "#0A302E"; BorderBrush = "#17504C"; HoverBrush = "#124341"
+        TextBrush = "#F0FFFD"; SubTextBrush = "#B6F0E6"; MutedTextBrush = "#82BAB1"
+        TilePlaceholderBrush = "#17504C"; SecondaryButtonBrush = "#17504C"
+        AccentBrush = "#DB2777"; GreetingBrush = "#FDE047"
+    }
+    Volcano = @{
+        BackgroundBrush = "#120A08"; PanelBrush = "#1F1210"; BorderBrush = "#3B201A"; HoverBrush = "#2E1914"
+        TextBrush = "#FFF4EC"; SubTextBrush = "#FFD2B8"; MutedTextBrush = "#C69684"
+        TilePlaceholderBrush = "#3B201A"; SecondaryButtonBrush = "#4A2A22"
+        AccentBrush = "#B91C1C"; GreetingBrush = "#F97316"
+    }
+    Matrix = @{
+        BackgroundBrush = "#000000"; PanelBrush = "#0A140A"; BorderBrush = "#143214"; HoverBrush = "#0F240F"
+        TextBrush = "#D9FFD9"; SubTextBrush = "#9CF59C"; MutedTextBrush = "#62AD62"
+        TilePlaceholderBrush = "#143214"; SecondaryButtonBrush = "#1C401C"
+        AccentBrush = "#15803D"; GreetingBrush = "#22C55E"
+    }
+    Arcade = @{
+        BackgroundBrush = "#101024"; PanelBrush = "#1C1C3C"; BorderBrush = "#33335E"; HoverBrush = "#28284E"
+        TextBrush = "#FFFDF0"; SubTextBrush = "#FDE68A"; MutedTextBrush = "#ABA67E"
+        TilePlaceholderBrush = "#33335E"; SecondaryButtonBrush = "#33335E"
+        AccentBrush = "#DC2626"; GreetingBrush = "#FACC15"
+    }
+    Camo = @{
+        BackgroundBrush = "#1A1D14"; PanelBrush = "#262A1D"; BorderBrush = "#3E4430"; HoverBrush = "#333926"
+        TextBrush = "#F4F5EC"; SubTextBrush = "#D9DDC2"; MutedTextBrush = "#A6AB8D"
+        TilePlaceholderBrush = "#3E4430"; SecondaryButtonBrush = "#3E4430"
+        AccentBrush = "#5B6B2E"; GreetingBrush = "#D4B160"
+    }
+    Wine = @{
+        BackgroundBrush = "#1A0A14"; PanelBrush = "#2A1121"; BorderBrush = "#4A1F3A"; HoverBrush = "#3B182E"
+        TextBrush = "#FFF0F7"; SubTextBrush = "#F5C6DD"; MutedTextBrush = "#C290AB"
+        TilePlaceholderBrush = "#4A1F3A"; SecondaryButtonBrush = "#4A1F3A"
+        AccentBrush = "#9D174D"; GreetingBrush = "#F0ABFC"
+    }
+    Steel = @{
+        BackgroundBrush = "#111418"; PanelBrush = "#1B2026"; BorderBrush = "#2E353E"; HoverBrush = "#262C34"
+        TextBrush = "#F1F4F7"; SubTextBrush = "#CDD5DE"; MutedTextBrush = "#94A0AE"
+        TilePlaceholderBrush = "#2E353E"; SecondaryButtonBrush = "#3A424D"
+        AccentBrush = "#0E7490"; GreetingBrush = "#67E8F9"
+    }
+
+    # More light
+    CottonCandy = @{
+        BackgroundBrush = "#FDF4FF"; PanelBrush = "#FFFFFF"; BorderBrush = "#F5D0FE"; HoverBrush = "#FAE8FF"
+        TextBrush = "#3B0764"; SubTextBrush = "#86198F"; MutedTextBrush = "#966AA0"
+        TilePlaceholderBrush = "#F5D0FE"; SecondaryButtonBrush = "#966AA0"
+        AccentBrush = "#A21CAF"; GreetingBrush = "#0284C7"
+    }
+    Seafoam = @{
+        BackgroundBrush = "#F0FDFA"; PanelBrush = "#FFFFFF"; BorderBrush = "#99F6E4"; HoverBrush = "#CCFBF1"
+        TextBrush = "#042F2E"; SubTextBrush = "#115E59"; MutedTextBrush = "#4F807A"
+        TilePlaceholderBrush = "#99F6E4"; SecondaryButtonBrush = "#4F807A"
+        AccentBrush = "#0F766E"; GreetingBrush = "#0E7490"
+    }
+    Latte = @{
+        BackgroundBrush = "#FAF5EF"; PanelBrush = "#FFFFFF"; BorderBrush = "#E7D7C4"; HoverBrush = "#F3E8DA"
+        TextBrush = "#2B1D14"; SubTextBrush = "#6B4A33"; MutedTextBrush = "#8C6F5A"
+        TilePlaceholderBrush = "#E7D7C4"; SecondaryButtonBrush = "#8C6F5A"
+        AccentBrush = "#9A5B2E"; GreetingBrush = "#B45309"
+    }
+    CherryBlossom = @{
+        BackgroundBrush = "#FFF5F7"; PanelBrush = "#FFFFFF"; BorderBrush = "#FBCFD9"; HoverBrush = "#FFE4EA"
+        TextBrush = "#4C0519"; SubTextBrush = "#9F1239"; MutedTextBrush = "#A15C6E"
+        TilePlaceholderBrush = "#FBCFD9"; SecondaryButtonBrush = "#A15C6E"
+        AccentBrush = "#BE123C"; GreetingBrush = "#DB2777"
+    }
+    Cloud = @{
+        BackgroundBrush = "#F4F6F8"; PanelBrush = "#FFFFFF"; BorderBrush = "#D5DCE3"; HoverBrush = "#E7ECF0"
+        TextBrush = "#1F2933"; SubTextBrush = "#3E4C59"; MutedTextBrush = "#66788A"
+        TilePlaceholderBrush = "#D5DCE3"; SecondaryButtonBrush = "#66788A"
+        AccentBrush = "#2F6FAB"; GreetingBrush = "#4A7FB0"
+    }
+    Citrus = @{
+        BackgroundBrush = "#F7FEE7"; PanelBrush = "#FFFFFF"; BorderBrush = "#D9F99D"; HoverBrush = "#ECFCCB"
+        TextBrush = "#1A2E05"; SubTextBrush = "#3F6212"; MutedTextBrush = "#5F7A3C"
+        TilePlaceholderBrush = "#D9F99D"; SecondaryButtonBrush = "#5F7A3C"
+        AccentBrush = "#4D7C0F"; GreetingBrush = "#EA580C"
+    }
 }
+
+# The themes in the order the Theme box lists them: key, name shown, and a heading row before a group
+$ThemeList = @(
+    @{ Group = "Classic" }
+    @{ Key = "Dark";         Name = "Dark" }
+    @{ Key = "Light";        Name = "Light" }
+    @{ Key = "Midnight";     Name = "Midnight (black)" }
+    @{ Key = "Ocean";        Name = "Ocean" }
+    @{ Key = "Forest";       Name = "Forest" }
+    @{ Key = "Sunset";       Name = "Sunset" }
+    @{ Key = "Grape";        Name = "Grape" }
+    @{ Key = "Sand";         Name = "Sand (light)" }
+    @{ Key = "HighContrast"; Name = "High contrast" }
+    @{ Group = "Dark colour combinations" }
+    @{ Key = "Cyberpunk";    Name = "Cyberpunk (pink + cyan)" }
+    @{ Key = "Synthwave";    Name = "Synthwave (magenta + gold)" }
+    @{ Key = "Nightshade";   Name = "Nightshade (violet + pink)" }
+    @{ Key = "Arctic";       Name = "Arctic (steel + frost)" }
+    @{ Key = "Royal";        Name = "Royal (indigo + gold)" }
+    @{ Key = "DeepSea";      Name = "Deep sea (teal + aqua)" }
+    @{ Key = "EmeraldGold";  Name = "Emerald (green + gold)" }
+    @{ Key = "Toxic";        Name = "Toxic (black + lime)" }
+    @{ Key = "Crimson";      Name = "Crimson (black + red)" }
+    @{ Key = "Ember";        Name = "Ember (graphite + orange)" }
+    @{ Key = "Coffee";       Name = "Coffee (brown + caramel)" }
+    @{ Key = "RoseGold";     Name = "Rose gold" }
+    @{ Key = "Aurora";       Name = "Aurora (violet + green)" }
+    @{ Key = "Galaxy";       Name = "Galaxy (purple + orchid)" }
+    @{ Key = "Sapphire";     Name = "Sapphire (blue + silver)" }
+    @{ Key = "Tropical";     Name = "Tropical (teal + pink + yellow)" }
+    @{ Key = "Volcano";      Name = "Volcano (red + orange)" }
+    @{ Key = "Matrix";       Name = "Matrix (black + green)" }
+    @{ Key = "Arcade";       Name = "Arcade (navy + red + yellow)" }
+    @{ Key = "Camo";         Name = "Camo (olive + sand)" }
+    @{ Key = "Wine";         Name = "Wine (plum + pink)" }
+    @{ Key = "Steel";        Name = "Steel (gunmetal + cyan)" }
+    @{ Group = "Light colour combinations" }
+    @{ Key = "Mint";         Name = "Mint" }
+    @{ Key = "Sky";          Name = "Sky" }
+    @{ Key = "Lavender";     Name = "Lavender" }
+    @{ Key = "Peach";        Name = "Peach (orange + pink)" }
+    @{ Key = "Bubblegum";    Name = "Bubblegum (pink + purple)" }
+    @{ Key = "Lemon";        Name = "Lemon (yellow + orange)" }
+    @{ Key = "CottonCandy";  Name = "Cotton candy (orchid + blue)" }
+    @{ Key = "Seafoam";      Name = "Seafoam" }
+    @{ Key = "Latte";        Name = "Latte (cream + brown)" }
+    @{ Key = "CherryBlossom"; Name = "Cherry blossom" }
+    @{ Key = "Cloud";        Name = "Cloud (grey + blue)" }
+    @{ Key = "Citrus";       Name = "Citrus (lime + orange)" }
+)
 
 # Colours every theme shares unless you change them
 $CommonColours = @{
@@ -115,7 +384,41 @@ $AfterLaunchSelector   = $Window.FindName("AfterLaunchSelector")
 $StartPageSelector     = $Window.FindName("StartPageSelector")
 $LauncherTogglePanel   = $Window.FindName("LauncherTogglePanel")
 $DefaultFilterSelector = $Window.FindName("DefaultFilterSelector")
+$GamesSortSelector     = $Window.FindName("GamesSortSelector")
 $SettingsResetButton   = $Window.FindName("SettingsResetButton")
+
+# Fill the Theme box from $ThemeList: each theme shows a strip of its colours
+# (background, panels, accent, Welcome name) next to its name, under group headings
+function New-ThemeSwatch($Hex) {
+    $b = [System.Windows.Controls.Border]::new()
+    $b.Width = 14; $b.Height = 14; $b.CornerRadius = [System.Windows.CornerRadius]::new(3); $b.Margin = "0,0,3,0"
+    $b.Background = [System.Windows.Media.SolidColorBrush]::new([System.Windows.Media.ColorConverter]::ConvertFromString($Hex))
+    $b.BorderThickness = [System.Windows.Thickness]::new(1)
+    $b.BorderBrush = [System.Windows.Media.SolidColorBrush]::new([System.Windows.Media.Color]::FromArgb(90, 128, 128, 128))
+    $b
+}
+$ThemeSelector.Items.Clear()
+foreach ($t in $ThemeList) {
+    $item = [System.Windows.Controls.ComboBoxItem]::new()
+    if ($t.Group) {
+        $item.Content = $t.Group
+        $item.IsEnabled = $false
+        $item.FontWeight = "Bold"; $item.FontSize = 11
+    } else {
+        $theme = $Themes[$t.Key]
+        $row = [System.Windows.Controls.StackPanel]::new(); $row.Orientation = "Horizontal"
+        # Classic themes use the accent swatch you pick, so they only show their own two colours
+        $colours = @($theme.BackgroundBrush, $theme.PanelBrush)
+        if ($theme.AccentBrush) { $colours += $theme.AccentBrush; $colours += $theme.GreetingBrush }
+        foreach ($hex in $colours) { $null = $row.Children.Add((New-ThemeSwatch $hex)) }
+        if (-not $theme.AccentBrush) { $row.Children[$row.Children.Count - 1].Margin = "0,0,37,0" }   # keep the names lined up
+        $label = [System.Windows.Controls.TextBlock]::new(); $label.Text = $t.Name; $label.Margin = "5,0,0,0"; $label.VerticalAlignment = "Center"
+        $null = $row.Children.Add($label)
+        $item.Content = $row
+        $item.Tag = $t.Key
+    }
+    $null = $ThemeSelector.Items.Add($item)
+}
 
 $AccentButtons   = @($AccentPanel.Children)
 $LauncherChecks  = @($LauncherTogglePanel.Children)
@@ -164,6 +467,7 @@ function Set-ThemeBrush($Key, $Hex) {
     $brush = [System.Windows.Media.SolidColorBrush]::new($colour)   # ::new gives a plain WPF object (New-Object would wrap it)
     $brush.Freeze()
     $Window.Resources[$Key] = [System.Windows.Media.Brush]$brush    # every {DynamicResource Key} updates straight away
+    if ($Key -in "BackgroundBrush", "TextBrush") { Update-TitleBarColours }   # the title bar follows the window colours
 }
 
 # "#1e293b", "1E293B", "#FF1E293B" -> "#1E293B"  (or $null if it isn't a colour)
@@ -181,8 +485,15 @@ function Get-ThemeColour($Key) {
     $theme = $Themes[$script:Settings.Theme]
     if (-not $theme) { $theme = $Themes.Dark }
     switch ($Key) {
-        "AccentBrush"   { $hex = $AccentColors[$script:Settings.Accent]; if ($hex) { return $hex } else { return $AccentColors.Blue } }
-        "GreetingBrush" { return Get-ShownColour "AccentBrush" }    # the Welcome name follows the accent unless you change it
+        "AccentBrush" {
+            # Colour-combination themes use their own accent until you pick a swatch
+            if ($script:Settings.UseThemeAccent -and $theme.AccentBrush) { return $theme.AccentBrush }
+            $hex = $AccentColors[$script:Settings.Accent]; if ($hex) { return $hex } else { return $AccentColors.Blue }
+        }
+        "GreetingBrush" {
+            if ($theme.GreetingBrush) { return $theme.GreetingBrush }   # part of a colour-combination theme
+            return Get-ShownColour "AccentBrush"                        # otherwise the Welcome name follows the accent
+        }
     }
     if ($theme[$Key]) { return $theme[$Key] }
     return $CommonColours[$Key]
@@ -206,13 +517,16 @@ function Set-AppTheme  { Set-AllColours }
 function Set-AppAccent { Set-AllColours }
 
 function Set-AppWindowSize {
+    # Started minimised (Start with Windows): stay minimised; the size applies when it's opened
+    $minimized = $Window.WindowState -eq "Minimized"
+    $script:MaximizeOnRestore = $minimized -and $script:Settings.WindowSize -eq "Maximized"
     if ($script:Settings.WindowSize -eq "Maximized") {
-        $Window.WindowState = "Maximized"
+        if (-not $minimized) { $Window.WindowState = "Maximized" }
         return
     }
     $size = $WindowSizes[$script:Settings.WindowSize]
     if (-not $size) { $size = $WindowSizes.Medium }
-    $Window.WindowState = "Normal"
+    if (-not $minimized) { $Window.WindowState = "Normal" }
     $Window.Width = $size[0]
     $Window.Height = $size[1]
 }
@@ -279,8 +593,10 @@ function Update-SettingsControls {
     $script:SyncingSettings = $true   # stop the change handlers from firing while we fill things in
     try {
         Select-ComboTag $ThemeSelector $script:Settings.Theme
-        # (no swatch is ticked when you've picked your own accent colour in Colours)
-        $customAccent = [bool]$script:Settings.ColorOverrides["AccentBrush"]
+        # (no swatch is ticked when you've picked your own accent colour in Colours, or the
+        # theme's own accent is in use)
+        $customAccent = [bool]$script:Settings.ColorOverrides["AccentBrush"] -or
+                        ($script:Settings.UseThemeAccent -and $Themes[$script:Settings.Theme].AccentBrush)
         foreach ($b in $AccentButtons) { $b.IsChecked = (-not $customAccent -and $b.Tag -eq $script:Settings.Accent) }
         Select-ComboTag $WindowSizeSelector $script:Settings.WindowSize
         Select-ComboTag $TileSizeSelector $script:Settings.TileSize
@@ -289,6 +605,8 @@ function Update-SettingsControls {
         Select-ComboTag $StartPageSelector $script:Settings.StartPage
         foreach ($c in $LauncherChecks) { $c.IsChecked = -not (@($script:Settings.HiddenLaunchers) -contains $c.Tag) }
         Select-ComboTag $DefaultFilterSelector $script:Settings.DefaultFilter
+        $Window.FindName("GamesShowNotInstalledCheck").IsChecked = [bool]$script:Settings.ShowNotInstalled
+        Select-ComboTag $GamesSortSelector $script:Settings.SortBy
     } finally {
         $script:SyncingSettings = $false
     }
@@ -413,8 +731,13 @@ $ResetColorsButton.Add_Click({
 
 $ThemeSelector.Add_SelectionChanged({
     if ($script:SyncingSettings) { return }
-    $script:Settings.Theme = Get-ComboTag $ThemeSelector
+    $tag = Get-ComboTag $ThemeSelector
+    if (-not $tag) { return }                     # a group heading
+    $script:Settings.Theme = $tag
+    # Colour-combination themes bring their own accent; classic themes use your swatch (kept in Accent)
+    $script:Settings.UseThemeAccent = [bool]$Themes[$tag].AccentBrush
     Set-AllColours; Save-AppSettings
+    Update-SettingsControls                       # untick / tick the accent swatches to match
 })
 
 foreach ($b in $AccentButtons) {
@@ -422,7 +745,8 @@ foreach ($b in $AccentButtons) {
         param($sender)
         if ($script:SyncingSettings) { return }
         $script:Settings.Accent = $sender.Tag
-        $script:Settings.ColorOverrides.Remove("AccentBrush")   # a swatch replaces any custom accent colour
+        $script:Settings.UseThemeAccent = $false                # a swatch replaces the theme's own accent...
+        $script:Settings.ColorOverrides.Remove("AccentBrush")   # ...and any custom accent colour
         Set-AllColours; Save-AppSettings
     })
 }
@@ -470,6 +794,108 @@ $DefaultFilterSelector.Add_SelectionChanged({
     Save-AppSettings
 })
 
+# -----------------------------------------
+#  Settings > Launch behaviour > Start with Windows
+#  An entry in this Windows user's start-up list (HKCU\...\CurrentVersion\Run), pointing at this
+#  TestInterface.exe. Windows is the record of whether it's on, so it holds for every profile on
+#  this PC, and turning it off in Task Manager's Startup apps shows here as off.
+#  Only TestInterface.exe can be started this way (not Main.ps1 while working on the app).
+# -----------------------------------------
+$RunKeyPath      = "Software\Microsoft\Windows\CurrentVersion\Run"
+$ApprovedKeyPath = "Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run"
+$RunValueName    = "TestInterface"
+$MinimizedArg    = "--minimized"
+$AutoStartCheck          = $Window.FindName("AutoStartCheck")
+$AutoStartMinimizedCheck = $Window.FindName("AutoStartMinimizedCheck")
+$AutoStartNote           = $Window.FindName("AutoStartNote")
+
+function Get-RegistryValue($Path, $Name) {
+    $k = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($Path)
+    if (-not $k) { return $null }
+    try { $k.GetValue($Name) } finally { $k.Close() }
+}
+
+# The start-up command, or $null when the app doesn't start with Windows
+function Get-AutoStart {
+    $cmd = Get-RegistryValue $RunKeyPath $RunValueName
+    if (-not $cmd) { return $null }
+    # Turned off in Task Manager > Startup apps (first byte odd = disabled)
+    $approved = Get-RegistryValue $ApprovedKeyPath $RunValueName
+    if ($approved -is [byte[]] -and $approved.Length -gt 0 -and ($approved[0] -band 1)) { return $null }
+    $cmd
+}
+
+function Set-AutoStart([bool]$On, [bool]$Minimized) {
+    $k = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey($RunKeyPath)
+    try {
+        if ($On) { $k.SetValue($RunValueName, "`"$AppExe`"" + $(if ($Minimized) { " $MinimizedArg" } else { "" }), [Microsoft.Win32.RegistryValueKind]::String) }
+        else { $k.DeleteValue($RunValueName, $false) }
+    } finally { $k.Close() }
+    # Clear a "disabled in Task Manager" mark, so turning it on here really turns it on
+    $a = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($ApprovedKeyPath, $true)
+    if ($a) { try { $a.DeleteValue($RunValueName, $false) } finally { $a.Close() } }
+}
+
+function Update-AutoStartControls {
+    $cmd = Get-AutoStart
+    $AutoStartCheck.IsChecked = [bool]$cmd
+    $AutoStartMinimizedCheck.IsChecked = [bool]$cmd -and "$cmd" -like "*$MinimizedArg*"
+    $AutoStartMinimizedCheck.IsEnabled = [bool]$cmd
+    if (-not $AppExe) {
+        $AutoStartCheck.IsEnabled = $false
+        $AutoStartNote.Text = "Only available in TestInterface.exe."
+    } elseif ($cmd -and "$cmd" -notlike "*$AppExe*") {
+        $AutoStartNote.Text = "Windows starts a copy in another folder. Untick and tick this again to use this one."
+    } else {
+        $AutoStartNote.Text = "Play time is tracked only while this app is open, so starting it with Windows means no session is missed."
+    }
+}
+
+function Save-AutoStartChoice {
+    try {
+        Set-AutoStart ([bool]$AutoStartCheck.IsChecked) ([bool]$AutoStartMinimizedCheck.IsChecked)
+    } catch {
+        [System.Windows.MessageBox]::Show("Windows didn't allow changing the start-up setting:`n`n$($_.Exception.Message)", "Start with Windows") | Out-Null
+    }
+    Update-AutoStartControls
+}
+$AutoStartCheck.Add_Click({ if (-not $AutoStartCheck.IsChecked) { $AutoStartMinimizedCheck.IsChecked = $false }; Save-AutoStartChoice })
+$AutoStartMinimizedCheck.Add_Click({ Save-AutoStartChoice })
+
+# This exe was moved since it was set to start with Windows: point the entry at it
+if ($AppExe) {
+    $cmd = Get-AutoStart
+    if ($cmd -and "$cmd" -match '^"([^"]+)"' -and -not (Test-Path -LiteralPath $Matches[1])) {
+        try { Set-AutoStart $true ("$cmd" -like "*$MinimizedArg*") } catch { }
+    }
+}
+Update-AutoStartControls
+
+# Started by Windows with --minimized: open on the taskbar, not in front of everything
+if (@($AppArgs) -contains $MinimizedArg) {
+    $Window.WindowState = "Minimized"
+    $Window.ShowActivated = $false
+    $script:MaximizeOnRestore = $script:Settings.WindowSize -eq "Maximized"
+    $Window.Add_StateChanged({
+        if ($script:MaximizeOnRestore -and $Window.WindowState -eq "Normal") {
+            $script:MaximizeOnRestore = $false
+            $Window.WindowState = "Maximized"
+        }
+    })
+}
+
+# Settings > Application: open the data folder (%LOCALAPPDATA%\TestInterface)
+$Window.FindName("DataFolderText").Text = $DataFolder
+$Window.FindName("OpenDataFolderButton").Add_Click({ Start-Process -FilePath "explorer.exe" -ArgumentList "`"$DataFolder`"" })
+
+# Games page Sort box
+$GamesSortSelector.Add_SelectionChanged({
+    if ($script:SyncingSettings) { return }
+    $script:Settings.SortBy = Get-ComboTag $GamesSortSelector
+    Save-AppSettings
+    Update-GamesOrder
+})
+
 $SettingsResetButton.Add_Click({
     $script:Settings = Get-DefaultSettings
     Set-AllSettings
@@ -487,6 +913,7 @@ function Enter-AppSettings {
     $script:Settings = Read-AppSettings
     Set-AllSettings
     Update-SettingsControls
+    Update-GamesOrder                       # this profile's sort order (and play times)
     Select-GamesFilter $script:Settings.DefaultFilter
 
     switch ($script:Settings.StartPage) {

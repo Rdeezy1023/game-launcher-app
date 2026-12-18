@@ -30,6 +30,49 @@
         <SolidColorBrush x:Key="FavoriteStarBrush" Color="#FACC15"/>
         <SolidColorBrush x:Key="GreetingBrush" Color="#2563EB"/>
 
+        <!-- Every ordinary button: rounded corners, a soft highlight on hover and a darker
+             shade when pressed. (Buttons with their own style - profile cards, colour swatches,
+             the favourite star - keep their own look.) -->
+        <Style TargetType="Button">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="12,0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Border x:Name="Box"
+                                    CornerRadius="10"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"/>
+                            <!-- Hover / pressed shading on top of the button's own colour -->
+                            <Border x:Name="Shade" CornerRadius="10" Background="Transparent"/>
+                            <ContentPresenter Margin="{TemplateBinding Padding}"
+                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="Center"
+                                              RecognizesAccessKey="True"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Shade" Property="Background" Value="#26FFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Shade" Property="Background" Value="#33000000"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource TextBrush}"/>
+                                <Setter TargetName="Box" Property="BorderThickness" Value="2"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!-- A colour swatch button in Settings > Colours (Background = the colour) -->
         <Style x:Key="SwatchButtonStyle" TargetType="Button">
             <Setter Property="Width" Value="44"/>
@@ -179,8 +222,9 @@
         <!-- Menu Button -->
         <Button x:Name="MenuButton"
                 Content="Menu"
-                Width="60"
-                Height="30"
+                Width="70"
+                Height="32"
+                Padding="0"
                 Background="{DynamicResource SecondaryButtonBrush}"
                 Foreground="{DynamicResource ButtonTextBrush}"
                 FontSize="14"
@@ -189,13 +233,13 @@
                 VerticalAlignment="Top"
                 Margin="10,25,0,0"/>
 
-        <!-- Signed-in profile (top right). Click to switch profile. Filled in by Profiles.ps1 -->
+        <!-- Signed-in profile (top right). Click to open the Profile page. Filled in by Profiles.ps1 -->
         <Button x:Name="ProfileBadge"
                 Style="{StaticResource FlatButton}"
                 HorizontalAlignment="Right"
                 VerticalAlignment="Top"
                 Margin="0,22,20,0"
-                ToolTip="Switch profile"
+                ToolTip="Your profile"
                 Visibility="Collapsed"/>
 
         <!-- =========================================
@@ -247,6 +291,26 @@
                     Width="140"
                     Height="45"
                     Background="{DynamicResource AccentBrush}"
+                    Foreground="{DynamicResource ButtonTextBrush}"
+                    FontSize="14"
+                    FontWeight="Bold"
+                    Margin="0,0,15,0"/>
+
+            <Button x:Name="HomeStatsButton"
+                    Content="Stats"
+                    Width="140"
+                    Height="45"
+                    Background="{DynamicResource SecondaryButtonBrush}"
+                    Foreground="{DynamicResource ButtonTextBrush}"
+                    FontSize="14"
+                    FontWeight="Bold"
+                    Margin="0,0,15,0"/>
+
+            <Button x:Name="HomeProfileButton"
+                    Content="Profile"
+                    Width="140"
+                    Height="45"
+                    Background="{DynamicResource SecondaryButtonBrush}"
                     Foreground="{DynamicResource ButtonTextBrush}"
                     FontSize="14"
                     FontWeight="Bold"
@@ -319,51 +383,20 @@
                         FontWeight="Bold"/>
             </StackPanel>
 
-            <!-- Only shown when the profile already has a password -->
-            <StackPanel x:Name="CurrentPasswordRow" Style="{StaticResource SettingRow}">
-                <TextBlock Text="Current password" Style="{StaticResource SettingLabel}"/>
-                <PasswordBox x:Name="CurrentPasswordBox" Width="220"/>
-            </StackPanel>
-
+            <!-- Name, picture, favourites, password and deleting the profile are all changed
+                 through Edit profile on the Profile page -->
             <StackPanel Style="{StaticResource SettingRow}">
-                <TextBlock Text="New password" Style="{StaticResource SettingLabel}"/>
-                <PasswordBox x:Name="NewPasswordBox" Width="220"/>
-            </StackPanel>
-
-            <StackPanel Style="{StaticResource SettingRow}">
-                <TextBlock Text="Confirm new password" Style="{StaticResource SettingLabel}"/>
-                <PasswordBox x:Name="ConfirmPasswordBox" Width="220"/>
-            </StackPanel>
-
-            <StackPanel Style="{StaticResource SettingRow}">
-                <TextBlock Text="" Style="{StaticResource SettingLabel}"/>
-                <Button x:Name="SavePasswordButton"
-                        Content="Save password"
-                        Width="130"
+                <TextBlock Text="Edit profile" Style="{StaticResource SettingLabel}"/>
+                <Button x:Name="SettingsOpenProfileButton"
+                        Content="Open Profile page"
+                        Width="150"
                         Height="30"
                         Background="{DynamicResource AccentBrush}"
                         Foreground="{DynamicResource ButtonTextBrush}"
                         FontWeight="Bold"/>
-                <TextBlock x:Name="PasswordStatusText"
-                           FontSize="13"
-                           VerticalAlignment="Center"
-                           Margin="12,0,0,0"/>
-            </StackPanel>
-
-            <TextBlock Text="Leave the new password empty to remove the password."
-                       Foreground="{DynamicResource MutedTextBrush}"
-                       FontSize="12"
-                       Margin="230,-6,0,12"/>
-
-            <StackPanel Style="{StaticResource SettingRow}">
-                <TextBlock Text="Delete profile" Style="{StaticResource SettingLabel}"/>
-                <Button x:Name="DeleteProfileButton"
-                        Content="Delete this profile"
-                        Width="150"
-                        Height="30"
-                        Background="{DynamicResource DangerButtonBrush}"
-                        Foreground="{DynamicResource ButtonTextBrush}"
-                        FontWeight="Bold"/>
+                <TextBlock Text="Name, picture, favourites, password and deleting the profile"
+                           Foreground="{DynamicResource MutedTextBrush}" FontSize="12"
+                           VerticalAlignment="Center" Margin="12,0,0,0"/>
             </StackPanel>
 
             <!-- ===== Appearance ===== -->
@@ -371,17 +404,8 @@
 
             <StackPanel Style="{StaticResource SettingRow}">
                 <TextBlock Text="Theme" Style="{StaticResource SettingLabel}"/>
-                <ComboBox x:Name="ThemeSelector" Style="{StaticResource SettingCombo}">
-                    <ComboBoxItem Content="Dark" Tag="Dark"/>
-                    <ComboBoxItem Content="Light" Tag="Light"/>
-                    <ComboBoxItem Content="Midnight (black)" Tag="Midnight"/>
-                    <ComboBoxItem Content="Ocean" Tag="Ocean"/>
-                    <ComboBoxItem Content="Forest" Tag="Forest"/>
-                    <ComboBoxItem Content="Sunset" Tag="Sunset"/>
-                    <ComboBoxItem Content="Grape" Tag="Grape"/>
-                    <ComboBoxItem Content="Sand (light)" Tag="Sand"/>
-                    <ComboBoxItem Content="High contrast" Tag="HighContrast"/>
-                </ComboBox>
+                <!-- Filled in by Settings.ps1 from its theme list (with colour swatches) -->
+                <ComboBox x:Name="ThemeSelector" Style="{StaticResource SettingCombo}" Width="320" MaxDropDownHeight="420"/>
             </StackPanel>
 
             <StackPanel Style="{StaticResource SettingRow}">
@@ -504,6 +528,22 @@
                 </ComboBox>
             </StackPanel>
 
+            <!-- Start with Windows: this Windows user's start-up list (Settings.ps1) -->
+            <StackPanel Style="{StaticResource SettingRow}">
+                <TextBlock Text="Start with Windows" Style="{StaticResource SettingLabel}" VerticalAlignment="Top"/>
+                <StackPanel>
+                    <CheckBox x:Name="AutoStartCheck" Content="Open this app when I sign in to Windows"/>
+                    <CheckBox x:Name="AutoStartMinimizedCheck" Content="Start it minimised on the taskbar" Margin="22,8,0,0"/>
+                    <TextBlock x:Name="AutoStartNote"
+                               Foreground="{DynamicResource MutedTextBrush}"
+                               FontSize="12"
+                               TextWrapping="Wrap"
+                               MaxWidth="420"
+                               HorizontalAlignment="Left"
+                               Margin="0,8,0,0"/>
+                </StackPanel>
+            </StackPanel>
+
             <!-- ===== Launchers ===== -->
             <TextBlock Text="Launchers" Style="{StaticResource SectionTitle}"/>
 
@@ -519,9 +559,11 @@
                     </WrapPanel.Resources>
                     <CheckBox Tag="Steam" Content="Steam"/>
                     <CheckBox Tag="Epic" Content="Epic Games"/>
+                    <CheckBox Tag="EA" Content="EA app"/>
                     <CheckBox Tag="Battle.net" Content="Battle.net"/>
                     <CheckBox Tag="RSI" Content="RSI Launcher"/>
                     <CheckBox Tag="Battlestate" Content="Battlestate Games"/>
+                    <CheckBox Tag="Rockstar" Content="Rockstar Games"/>
                     <CheckBox Tag="Xbox" Content="Xbox"/>
                 </WrapPanel>
             </StackPanel>
@@ -531,11 +573,15 @@
                 <ComboBox x:Name="DefaultFilterSelector" Style="{StaticResource SettingCombo}">
                     <ComboBoxItem Content="All Games" Tag="All"/>
                     <ComboBoxItem Content="Favorites" Tag="Favorites"/>
+                    <ComboBoxItem Content="Not installed" Tag="NotInstalled"/>
+                    <ComboBoxItem Content="Recently played" Tag="Recent"/>
                     <ComboBoxItem Content="Steam" Tag="Steam"/>
                     <ComboBoxItem Content="Epic Games" Tag="Epic"/>
+                    <ComboBoxItem Content="EA app" Tag="EA"/>
                     <ComboBoxItem Content="Battle.net" Tag="Battle.net"/>
                     <ComboBoxItem Content="RSI Launcher" Tag="RSI"/>
                     <ComboBoxItem Content="Battlestate Games" Tag="Battlestate"/>
+                    <ComboBoxItem Content="Rockstar Games" Tag="Rockstar"/>
                     <ComboBoxItem Content="Xbox" Tag="Xbox"/>
                 </ComboBox>
             </StackPanel>
@@ -547,10 +593,51 @@
                        Foreground="{DynamicResource SubTextBrush}"
                        FontSize="14"/>
 
-            <TextBlock Text="Version 1.0"
+            <TextBlock Text="Version 1.7"
                        Foreground="{DynamicResource MutedTextBrush}"
                        FontSize="12"
                        Margin="0,5,0,0"/>
+
+            <!-- Your data (profiles, play time, covers, your own games...) lives here, on this PC only -->
+            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                <Button x:Name="OpenDataFolderButton"
+                        Content="Open my data folder"
+                        Width="170"
+                        Height="30"
+                        Background="{DynamicResource SecondaryButtonBrush}"
+                        Foreground="{DynamicResource ButtonTextBrush}"
+                        FontWeight="Bold"/>
+                <TextBlock x:Name="DataFolderText"
+                           Foreground="{DynamicResource MutedTextBrush}"
+                           FontSize="12"
+                           VerticalAlignment="Center"
+                           Margin="12,0,0,0"/>
+            </StackPanel>
+            <TextBlock Text="Profiles, settings, favourites, play time, covers (GameArt) and your own games (CustomGames.json) are kept here, on this computer only. Copying the app to another computer doesn't take any of it."
+                       Foreground="{DynamicResource MutedTextBrush}"
+                       FontSize="12"
+                       TextWrapping="Wrap"
+                       MaxWidth="640"
+                       HorizontalAlignment="Left"
+                       Margin="0,6,0,0"/>
+
+            <!-- Publisher and copyright, at the very bottom -->
+            <Border BorderBrush="{DynamicResource MutedTextBrush}"
+                    BorderThickness="0,1,0,0"
+                    Opacity="0.5"
+                    Width="640"
+                    HorizontalAlignment="Left"
+                    Margin="0,24,0,0"/>
+            <TextBlock x:Name="PublisherText"
+                       Text="Publisher: Rodney Easterling"
+                       Foreground="{DynamicResource SubTextBrush}"
+                       FontSize="12"
+                       Margin="0,10,0,0"/>
+            <TextBlock x:Name="CopyrightText"
+                       Text="Copyright &#169; 2026 Rodney Easterling. All rights reserved."
+                       Foreground="{DynamicResource MutedTextBrush}"
+                       FontSize="12"
+                       Margin="0,3,0,10"/>
 
         </StackPanel>
 
@@ -623,7 +710,7 @@
                    Margin="0,0,10,0"/>
 
         <TextBox x:Name="GamesSearchBox"
-                 Width="250"
+                 Width="220"
                  Height="28"
                  FontSize="14"
                  VerticalContentAlignment="Center"
@@ -631,6 +718,28 @@
                  Foreground="{DynamicResource TextBrush}"
                  BorderBrush="{DynamicResource BorderBrush}"
                  CaretBrush="{DynamicResource TextBrush}"/>
+
+        <TextBlock Text="Sort"
+                   Foreground="{DynamicResource SubTextBrush}"
+                   FontSize="14"
+                   VerticalAlignment="Center"
+                   Margin="15,0,8,0"/>
+
+        <!-- Order of the tiles (saved per profile) -->
+        <ComboBox x:Name="GamesSortSelector"
+                  Width="150"
+                  Height="28"
+                  VerticalContentAlignment="Center">
+            <ComboBoxItem Content="Name (A-Z)" Tag="Name"/>
+            <ComboBoxItem Content="Most played" Tag="MostPlayed"/>
+            <ComboBoxItem Content="Recently played" Tag="RecentlyPlayed"/>
+        </ComboBox>
+
+        <CheckBox x:Name="GamesShowNotInstalledCheck"
+                  Content="Show games I own but haven't installed"
+                  FontSize="13"
+                  VerticalAlignment="Center"
+                  Margin="15,0,0,0"/>
 
         <TextBlock x:Name="GamesCountText"
                    Foreground="{DynamicResource MutedTextBrush}"
@@ -641,11 +750,12 @@
     </StackPanel>
 
     <!-- Launcher filter buttons (Tag = the Source each one shows) -->
-    <StackPanel x:Name="GamesFilterPanel"
-                Grid.Row="2"
-                Grid.Column="0"
-                Width="190"
-                Margin="0,0,12,15">
+    <!-- Scrolls if the window is too short for all the buttons -->
+    <ScrollViewer Grid.Row="2"
+                  Grid.Column="0"
+                  VerticalScrollBarVisibility="Auto"
+                  Margin="0,0,12,15">
+    <StackPanel x:Name="GamesFilterPanel" Width="190">
 
         <StackPanel.Resources>
             <Style TargetType="RadioButton">
@@ -653,8 +763,8 @@
                 <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
                 <Setter Property="FontSize" Value="14"/>
                 <Setter Property="FontWeight" Value="Bold"/>
-                <Setter Property="Height" Value="40"/>
-                <Setter Property="Margin" Value="0,0,0,8"/>
+                <Setter Property="Height" Value="36"/>
+                <Setter Property="Margin" Value="0,0,0,5"/>
                 <Setter Property="Cursor" Value="Hand"/>
                 <Setter Property="Template">
                     <Setter.Value>
@@ -663,7 +773,7 @@
                                     Background="{DynamicResource PanelBrush}"
                                     BorderBrush="{DynamicResource BorderBrush}"
                                     BorderThickness="1"
-                                    CornerRadius="4"
+                                    CornerRadius="10"
                                     Padding="12,0">
                                 <ContentPresenter VerticalAlignment="Center"/>
                             </Border>
@@ -684,15 +794,22 @@
         </StackPanel.Resources>
 
         <RadioButton Tag="All" Content="All Games" IsChecked="True"/>
-        <RadioButton Tag="Favorites" Content="&#x2605; Favorites" Margin="0,0,0,20"/>
+        <RadioButton Tag="Favorites" Content="&#x2605; Favorites"/>
+        <!-- Games you own but haven't installed (shows them even if the checkbox above the list is off) -->
+        <RadioButton Tag="NotInstalled" Content="Not installed"/>
+        <!-- Played in the last 30 days, most recent first -->
+        <RadioButton Tag="Recent" Content="Recently played" Margin="0,0,0,16"/>
         <RadioButton Tag="Steam" Content="Steam"/>
         <RadioButton Tag="Epic" Content="Epic Games"/>
+        <RadioButton Tag="EA" Content="EA app"/>
         <RadioButton Tag="Battle.net" Content="Battle.net"/>
         <RadioButton Tag="RSI" Content="RSI Launcher"/>
         <RadioButton Tag="Battlestate" Content="Battlestate Games"/>
+        <RadioButton Tag="Rockstar" Content="Rockstar Games"/>
         <RadioButton Tag="Xbox" Content="Xbox"/>
 
     </StackPanel>
+    </ScrollViewer>
 
     <!-- Game Tiles (filled in by Main.ps1) -->
     <ListBox x:Name="GamesList"
@@ -736,15 +853,29 @@
                         </ControlTemplate>
                     </Setter.Value>
                 </Setter>
+                <Style.Triggers>
+                    <!-- Hidden by the search / filter (see IsShown in GameLibrary.ps1) -->
+                    <DataTrigger Binding="{Binding IsShown}" Value="False">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                    </DataTrigger>
+                </Style.Triggers>
             </Style>
         </ListBox.ItemContainerStyle>
 
         <!-- One tile: cover image (name shown on it if there's no image), optional name caption below -->
         <ListBox.ItemTemplate>
             <DataTemplate>
-                <StackPanel ToolTip="{Binding Name}">
+                <StackPanel>
+                <!-- Hover: name + play time -->
+                <StackPanel.ToolTip>
+                    <StackPanel>
+                        <TextBlock Text="{Binding Name}" FontWeight="Bold"/>
+                        <TextBlock Text="{Binding PlayTimeText}"/>
+                    </StackPanel>
+                </StackPanel.ToolTip>
                 <Grid Width="{DynamicResource TileWidth}" Height="{DynamicResource TileHeight}">
                     <Border Background="{DynamicResource TilePlaceholderBrush}" CornerRadius="3"/>
+                    <!-- Name shown on the tile only when there's no cover picture -->
                     <TextBlock Text="{Binding Name}"
                                Foreground="{DynamicResource TextBrush}"
                                FontSize="13"
@@ -752,31 +883,92 @@
                                TextWrapping="Wrap"
                                TextAlignment="Center"
                                VerticalAlignment="Center"
-                               Margin="8"/>
+                               Margin="8">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Image}" Value="{x:Null}">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
                     <Image Source="{Binding Image}"
                            Stretch="Uniform"
-                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                           RenderOptions.BitmapScalingMode="HighQuality">
+                        <Image.Style>
+                            <Style TargetType="Image">
+                                <Style.Triggers>
+                                    <!-- Faded when the game isn't installed -->
+                                    <DataTrigger Binding="{Binding IsInstalled}" Value="False">
+                                        <Setter Property="Opacity" Value="0.4"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Image.Style>
+                    </Image>
 
-                    <!-- Favorite star: gold when favorited, outline on hover -->
+                    <!-- "Playing" badge while the game is running -->
+                    <Border HorizontalAlignment="Left"
+                            VerticalAlignment="Top"
+                            Margin="4"
+                            Padding="7,3"
+                            CornerRadius="10"
+                            Background="{DynamicResource PlayButtonBrush}">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsRunning}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <TextBlock Text="&#x25B6; Playing"
+                                   Foreground="{DynamicResource ButtonTextBrush}"
+                                   FontSize="11"
+                                   FontWeight="Bold"/>
+                    </Border>
+
+                    <!-- "Not installed" label along the bottom -->
+                    <Border VerticalAlignment="Bottom"
+                            Background="#CC0F172A"
+                            CornerRadius="0,0,3,3"
+                            Padding="0,4">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsInstalled}" Value="False">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <TextBlock Text="Not installed"
+                                   Foreground="#E2E8F0"
+                                   FontSize="11"
+                                   FontWeight="Bold"
+                                   HorizontalAlignment="Center"/>
+                    </Border>
+
+                    <!-- Favorite star: a gold badge on favourites. It only shows them - favourites are
+                         changed through Edit profile on the Profile page - so clicks go to the tile. -->
                     <Button Tag="FavoriteStar"
                             Width="30"
                             Height="30"
                             Margin="4"
                             HorizontalAlignment="Right"
                             VerticalAlignment="Top"
-                            Cursor="Hand"
                             Focusable="False"
-                            ToolTip="Add to / remove from Favorites">
+                            IsHitTestVisible="False">
                         <Button.Style>
                             <Style TargetType="Button">
                                 <Setter Property="Visibility" Value="Collapsed"/>
                                 <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
-                                        <Setter Property="Visibility" Value="Visible"/>
-                                    </DataTrigger>
-                                    <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
-                                        <Setter Property="Visibility" Value="Visible"/>
-                                    </DataTrigger>
                                     <DataTrigger Binding="{Binding IsFavorite}" Value="True">
                                         <Setter Property="Visibility" Value="Visible"/>
                                     </DataTrigger>
@@ -831,6 +1023,7 @@
                 FontWeight="Bold"
                 Margin="0,0,10,0"/>
 
+
         <Button x:Name="GamesRefreshButton"
                 Content="Refresh"
                 Width="100"
@@ -840,14 +1033,585 @@
                 FontWeight="Bold"
                 Margin="0,0,10,0"/>
 
+        <!-- Opens the selected game's install folder in File Explorer -->
+        <Button x:Name="GamesOpenFolderButton"
+                Content="Open folder"
+                Width="110"
+                Height="35"
+                Background="{DynamicResource SecondaryButtonBrush}"
+                Foreground="{DynamicResource ButtonTextBrush}"
+                FontWeight="Bold"
+                ToolTip="Open the selected game's file location"
+                Margin="0,0,10,0"/>
+
         <Button x:Name="GamesBackButton"
                 Content="Back"
                 Width="100"
                 Height="35"
                 Background="{DynamicResource AccentBrush}"
                 Foreground="{DynamicResource ButtonTextBrush}"
-                FontWeight="Bold"/>
+                FontWeight="Bold"
+                Margin="0,0,10,0"/>
 
+        <!-- Hands the selected game to its launcher's / its own uninstaller (asks first) -->
+        <Button x:Name="GamesUninstallButton"
+                Content="Uninstall"
+                Width="100"
+                Height="35"
+                Background="{DynamicResource DangerButtonBrush}"
+                Foreground="{DynamicResource ButtonTextBrush}"
+                FontWeight="Bold"
+                ToolTip="Uninstall the selected game"/>
+
+        <!-- Selected game's play time, e.g. "Valheim:  Played 42 h  -  last played yesterday" -->
+        <TextBlock x:Name="GamesSelectedInfo"
+                   Foreground="{DynamicResource SubTextBrush}"
+                   FontSize="13"
+                   VerticalAlignment="Center"
+                   TextTrimming="CharacterEllipsis"
+                   MaxWidth="295"
+                   Margin="15,0,0,0"/>
+
+    </StackPanel>
+
+    </Grid>
+
+        <!-- =========================================
+     STATS PAGE
+     Play time across all games for the signed-in profile.
+     Filled in by Main.ps1 > Update-StatsPage.
+     ========================================= -->
+
+<Grid x:Name="StatsPage"
+      Visibility="Collapsed"
+      Margin="80,90,40,40">
+
+    <Grid.Resources>
+        <Style x:Key="StatsCard" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource PanelBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="14,10"/>
+            <Setter Property="Margin" Value="0,0,10,10"/>
+            <Setter Property="Width" Value="170"/>
+        </Style>
+        <Style x:Key="StatsValue" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="FontSize" Value="20"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        </Style>
+        <Style x:Key="StatsLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Margin" Value="0,2,0,0"/>
+        </Style>
+    </Grid.Resources>
+
+    <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+        <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <TextBlock Grid.Row="0"
+               Text="Play time stats"
+               Foreground="{DynamicResource TextBrush}"
+               FontSize="26"
+               FontWeight="Bold"
+               Margin="0,0,0,12"/>
+
+    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,0,0,15">
+        <StackPanel>
+
+            <!-- Summary -->
+            <WrapPanel>
+                <Border Style="{StaticResource StatsCard}"><StackPanel><TextBlock x:Name="StatsTotal" Style="{StaticResource StatsValue}"/><TextBlock Text="Total play time" Style="{StaticResource StatsLabel}"/></StackPanel></Border>
+                <Border Style="{StaticResource StatsCard}"><StackPanel><TextBlock x:Name="StatsGamesPlayed" Style="{StaticResource StatsValue}"/><TextBlock Text="Games played" Style="{StaticResource StatsLabel}"/></StackPanel></Border>
+                <Border Style="{StaticResource StatsCard}"><StackPanel><TextBlock x:Name="StatsSessions" Style="{StaticResource StatsValue}"/><TextBlock Text="Sessions" Style="{StaticResource StatsLabel}"/></StackPanel></Border>
+                <Border Style="{StaticResource StatsCard}"><StackPanel><TextBlock x:Name="StatsWeek" Style="{StaticResource StatsValue}"/><TextBlock Text="Last 7 days" Style="{StaticResource StatsLabel}"/></StackPanel></Border>
+                <Border Style="{StaticResource StatsCard}"><StackPanel><TextBlock x:Name="StatsMonth" Style="{StaticResource StatsValue}"/><TextBlock Text="Last 30 days" Style="{StaticResource StatsLabel}"/></StackPanel></Border>
+                <Border Style="{StaticResource StatsCard}"><StackPanel><TextBlock x:Name="StatsAverage" Style="{StaticResource StatsValue}"/><TextBlock Text="Average per game played" Style="{StaticResource StatsLabel}"/></StackPanel></Border>
+            </WrapPanel>
+
+            <!-- Last 30 days (bars built by Main.ps1) -->
+            <TextBlock Text="Last 30 days" Style="{StaticResource SectionTitle}" Margin="0,14,0,8"/>
+            <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                    CornerRadius="8" Padding="14,12" HorizontalAlignment="Left">
+                <Grid x:Name="StatsChart" Height="140" Width="780"/>
+            </Border>
+
+            <!-- By launcher (rows built by Main.ps1) -->
+            <TextBlock Text="By launcher" Style="{StaticResource SectionTitle}" Margin="0,18,0,8"/>
+            <StackPanel x:Name="StatsLaunchers" Width="780" HorizontalAlignment="Left"/>
+
+            <!-- Top 10 (rows built by Main.ps1; click one to open its details) -->
+            <TextBlock Text="Most played" Style="{StaticResource SectionTitle}" Margin="0,18,0,8"/>
+            <StackPanel x:Name="StatsTopGames" Width="780" HorizontalAlignment="Left"/>
+
+            <!-- Where the numbers come from -->
+            <TextBlock x:Name="StatsNote"
+                       Foreground="{DynamicResource MutedTextBrush}"
+                       FontSize="12"
+                       TextWrapping="Wrap"
+                       MaxWidth="780"
+                       HorizontalAlignment="Left"
+                       Margin="0,14,0,0"/>
+
+        </StackPanel>
+    </ScrollViewer>
+
+    <StackPanel Grid.Row="2" Orientation="Horizontal">
+        <Button x:Name="StatsBackButton" Content="Back" Width="100" Height="35"
+                Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource ButtonTextBrush}" FontWeight="Bold"/>
+    </StackPanel>
+
+    </Grid>
+
+        <!-- =========================================
+     PROFILE PAGE
+     Picture, play time stats and favourite games for the signed-in profile.
+     Filled in by Profiles.ps1 > Update-ProfilePage.
+     ========================================= -->
+
+<Grid x:Name="ProfilePage"
+      Visibility="Collapsed"
+      Margin="80,90,40,40">
+
+    <Grid.Resources>
+        <Style x:Key="ProfileStatCard" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource PanelBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="14,10"/>
+            <Setter Property="Margin" Value="0,0,10,10"/>
+            <Setter Property="Width" Value="170"/>
+        </Style>
+        <Style x:Key="ProfileStatValue" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="FontSize" Value="20"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        </Style>
+        <Style x:Key="ProfileStatLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Margin" Value="0,2,0,0"/>
+        </Style>
+    </Grid.Resources>
+
+    <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+        <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <!-- Background photo behind the whole page (Edit profile > Change background), from just
+         below the Menu button to the window's edges.
+         The whole photo is always shown (never zoomed in or cut off, whatever the window size);
+         any space around it is filled with a blurred copy of the same photo. A tint in the
+         theme's background colour keeps text readable. -->
+    <Image x:Name="ProfileBackgroundFill"
+           Grid.Row="0" Grid.RowSpan="3"
+           Margin="-80,-20,-40,-40"
+           Stretch="UniformToFill"
+           IsHitTestVisible="False"
+           Visibility="{Binding Visibility, ElementName=ProfileBackground}"
+           Source="{Binding Source, ElementName=ProfileBackground}">
+        <Image.Effect>
+            <BlurEffect Radius="40" RenderingBias="Performance"/>
+        </Image.Effect>
+    </Image>
+    <Image x:Name="ProfileBackground"
+           Grid.Row="0" Grid.RowSpan="3"
+           Margin="-80,-20,-40,-40"
+           Stretch="Uniform"
+           HorizontalAlignment="Center"
+           VerticalAlignment="Center"
+           IsHitTestVisible="False"
+           Visibility="Collapsed"
+           RenderOptions.BitmapScalingMode="HighQuality"/>
+    <Rectangle x:Name="ProfileBackgroundShade"
+               Grid.Row="0" Grid.RowSpan="3"
+               Margin="-80,-20,-40,-40"
+               Fill="{DynamicResource BackgroundBrush}"
+               Opacity="0.45"
+               IsHitTestVisible="False"
+               Visibility="{Binding Visibility, ElementName=ProfileBackground}"/>
+
+    <!-- Header: picture, name, picture buttons -->
+    <Grid Grid.Row="0" Margin="0,0,0,16">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <ContentControl x:Name="ProfileAvatarHost" Width="120" Height="120" VerticalAlignment="Top"/>
+        <StackPanel Grid.Column="1" Margin="24,0,0,0" VerticalAlignment="Center">
+            <TextBlock x:Name="ProfilePageName"
+                       FontFamily="{DynamicResource WelcomeFont}"
+                       Foreground="{DynamicResource GreetingBrush}"
+                       FontSize="52"
+                       TextTrimming="CharacterEllipsis">
+                <TextBlock.Effect>
+                    <DropShadowEffect BlurRadius="10" ShadowDepth="1" Opacity="0.9" Color="Black"/>
+                </TextBlock.Effect>
+            </TextBlock>
+            <!-- Edit mode: the name becomes editable -->
+            <StackPanel x:Name="ProfileNameEditPanel" Orientation="Horizontal" Visibility="Collapsed" Margin="0,8,0,6">
+                <TextBlock Text="Name" Foreground="{DynamicResource SubTextBrush}" FontSize="14" VerticalAlignment="Center" Margin="0,0,10,0">
+                    <TextBlock.Effect>
+                        <DropShadowEffect BlurRadius="6" ShadowDepth="0" Opacity="1" Color="Black"/>
+                    </TextBlock.Effect>
+                </TextBlock>
+                <TextBox x:Name="ProfileNameBox" Width="260" Height="32" FontSize="16" VerticalContentAlignment="Center" MaxLength="30"/>
+            </StackPanel>
+            <TextBlock x:Name="ProfilePageSummary"
+                       Foreground="{DynamicResource SubTextBrush}"
+                       FontSize="14"
+                       Margin="2,2,0,10">
+                <TextBlock.Effect>
+                    <DropShadowEffect BlurRadius="6" ShadowDepth="0" Opacity="1" Color="Black"/>
+                </TextBlock.Effect>
+            </TextBlock>
+            <StackPanel Orientation="Horizontal">
+                <Button x:Name="ProfileEditButton" Content="Edit profile" Width="130" Height="32" Margin="0,0,10,0"
+                        Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource ButtonTextBrush}" FontWeight="Bold"/>
+                <!-- Only shown while editing -->
+                <StackPanel x:Name="ProfileEditTools" Orientation="Horizontal" Visibility="Collapsed">
+                    <Button x:Name="ProfileCancelEditButton" Content="Cancel" Width="100" Height="32" Margin="0,0,20,0"
+                            Background="{DynamicResource SecondaryButtonBrush}" Foreground="{DynamicResource ButtonTextBrush}" FontWeight="Bold"/>
+                    <Button x:Name="ProfileChangePictureButton" Content="Change picture" Width="140" Height="32" Margin="0,0,10,0"
+                            Background="{DynamicResource SecondaryButtonBrush}" Foreground="{DynamicResource ButtonTextBrush}" FontWeight="Bold"/>
+                    <Button x:Name="ProfileRemovePictureButton" Content="Remove picture" Width="140" Height="32"
+                            Background="{DynamicResource SecondaryButtonBrush}" Foreground="{DynamicResource ButtonTextBrush}" FontWeight="Bold"/>
+                </StackPanel>
+            </StackPanel>
+            <!-- Background photo buttons (only while editing) -->
+            <StackPanel x:Name="ProfileBackgroundTools" Orientation="Horizontal" Visibility="Collapsed" Margin="0,10,0,0">
+                <Button x:Name="ProfileChangeBackgroundButton" Content="Change background" Width="160" Height="32" Margin="0,0,10,0"
+                        Background="{DynamicResource SecondaryButtonBrush}" Foreground="{DynamicResource ButtonTextBrush}" FontWeight="Bold"/>
+                <Button x:Name="ProfileRemoveBackgroundButton" Content="Remove background" Width="160" Height="32"
+                        Background="{DynamicResource SecondaryButtonBrush}" Foreground="{DynamicResource ButtonTextBrush}" FontWeight="Bold"/>
+            </StackPanel>
+            <TextBlock x:Name="ProfileEditError" Foreground="{DynamicResource ErrorTextBrush}" FontSize="13" Margin="2,6,0,0" Visibility="Collapsed"/>
+        </StackPanel>
+    </Grid>
+
+    <ScrollViewer x:Name="ProfileScroller" Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,0,0,15">
+        <StackPanel>
+
+            <!-- Password and deleting the profile: only shown in Edit profile -->
+            <StackPanel x:Name="ProfileSecuritySection" Visibility="Collapsed" Margin="0,0,0,10">
+                <TextBlock Text="Password" Style="{StaticResource SectionTitle}" Margin="0,0,0,8"/>
+
+                <!-- Only shown when the profile already has a password -->
+                <StackPanel x:Name="CurrentPasswordRow" Style="{StaticResource SettingRow}">
+                    <TextBlock Text="Current password" Style="{StaticResource SettingLabel}"/>
+                    <PasswordBox x:Name="CurrentPasswordBox" Width="220"/>
+                </StackPanel>
+                <StackPanel Style="{StaticResource SettingRow}">
+                    <TextBlock Text="New password" Style="{StaticResource SettingLabel}"/>
+                    <PasswordBox x:Name="NewPasswordBox" Width="220"/>
+                </StackPanel>
+                <StackPanel Style="{StaticResource SettingRow}">
+                    <TextBlock Text="Confirm new password" Style="{StaticResource SettingLabel}"/>
+                    <PasswordBox x:Name="ConfirmPasswordBox" Width="220"/>
+                </StackPanel>
+                <StackPanel Style="{StaticResource SettingRow}">
+                    <TextBlock Text="" Style="{StaticResource SettingLabel}"/>
+                    <Button x:Name="SavePasswordButton" Content="Save password" Width="130" Height="30"
+                            Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource ButtonTextBrush}" FontWeight="Bold"/>
+                    <TextBlock x:Name="PasswordStatusText" FontSize="13" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                </StackPanel>
+                <TextBlock Text="Leave the new password empty to remove the password."
+                           Foreground="{DynamicResource MutedTextBrush}" FontSize="12" Margin="230,-6,0,12"/>
+
+                <StackPanel Style="{StaticResource SettingRow}">
+                    <TextBlock Text="Delete profile" Style="{StaticResource SettingLabel}"/>
+                    <Button x:Name="DeleteProfileButton" Content="Delete this profile" Width="150" Height="30"
+                            Background="{DynamicResource DangerButtonBrush}" Foreground="{DynamicResource ButtonTextBrush}" FontWeight="Bold"/>
+                </StackPanel>
+            </StackPanel>
+
+            <!-- Stats -->
+            <TextBlock Text="Stats" Style="{StaticResource SectionTitle}" Margin="0,0,0,8"/>
+            <WrapPanel>
+                <Border Style="{StaticResource ProfileStatCard}"><StackPanel><TextBlock x:Name="ProfileStatTotal" Style="{StaticResource ProfileStatValue}"/><TextBlock Text="Total play time" Style="{StaticResource ProfileStatLabel}"/></StackPanel></Border>
+                <Border Style="{StaticResource ProfileStatCard}"><StackPanel><TextBlock x:Name="ProfileStatGames" Style="{StaticResource ProfileStatValue}"/><TextBlock Text="Games played" Style="{StaticResource ProfileStatLabel}"/></StackPanel></Border>
+                <Border Style="{StaticResource ProfileStatCard}"><StackPanel><TextBlock x:Name="ProfileStatSessions" Style="{StaticResource ProfileStatValue}"/><TextBlock Text="Sessions" Style="{StaticResource ProfileStatLabel}"/></StackPanel></Border>
+                <Border Style="{StaticResource ProfileStatCard}"><StackPanel><TextBlock x:Name="ProfileStatMonth" Style="{StaticResource ProfileStatValue}"/><TextBlock Text="Last 30 days" Style="{StaticResource ProfileStatLabel}"/></StackPanel></Border>
+                <Border Style="{StaticResource ProfileStatCard}"><StackPanel><TextBlock x:Name="ProfileStatTopGame" Style="{StaticResource ProfileStatValue}"/><TextBlock Text="Most played game" Style="{StaticResource ProfileStatLabel}"/></StackPanel></Border>
+                <Border Style="{StaticResource ProfileStatCard}"><StackPanel><TextBlock x:Name="ProfileStatTopLauncher" Style="{StaticResource ProfileStatValue}"/><TextBlock Text="Favourite launcher" Style="{StaticResource ProfileStatLabel}"/></StackPanel></Border>
+            </WrapPanel>
+
+            <!-- Most played (rows built by Profiles.ps1; click one to open its details) -->
+            <TextBlock Text="Most played" Style="{StaticResource SectionTitle}" Margin="0,14,0,8"/>
+            <StackPanel x:Name="ProfileTopGames" Width="780" HorizontalAlignment="Left"/>
+
+            <!-- Favourite games (tiles built by Profiles.ps1) -->
+            <StackPanel Orientation="Horizontal" Margin="0,18,0,8">
+                <TextBlock Text="Favourite games" Style="{StaticResource SectionTitle}" Margin="0" VerticalAlignment="Center"/>
+                <Button x:Name="ProfileAddFavoriteButton" Content="+ Add favourite" Width="130" Height="30" Margin="16,0,0,0" Visibility="Collapsed"
+                        Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource ButtonTextBrush}" FontWeight="Bold"/>
+            </StackPanel>
+            <TextBlock x:Name="ProfileFavoritesEmpty"
+                       Text="No favourites yet. Click Edit profile to add some."
+                       Foreground="{DynamicResource MutedTextBrush}" FontSize="13" Margin="0,0,0,8"/>
+            <WrapPanel x:Name="ProfileFavoritesPanel"/>
+
+        </StackPanel>
+    </ScrollViewer>
+
+    <StackPanel Grid.Row="2" Orientation="Horizontal">
+        <Button x:Name="ProfileBackButton" Content="Back" Width="100" Height="35" Margin="0,0,10,0"
+                Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource ButtonTextBrush}" FontWeight="Bold"/>
+        <Button x:Name="ProfileSwitchButton" Content="Switch profile" Width="140" Height="35" Margin="0,0,10,0"
+                Background="{DynamicResource SecondaryButtonBrush}" Foreground="{DynamicResource ButtonTextBrush}" FontWeight="Bold"/>
+    </StackPanel>
+
+    <!-- "Add a favourite" picker (shown over the page) -->
+    <Grid x:Name="ProfilePickerOverlay" Grid.RowSpan="3" Visibility="Collapsed" Background="#99000000" Margin="-80,-90,-40,-40">
+        <Border Width="560" Height="560" CornerRadius="12" Padding="20"
+                Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <TextBlock Text="Add a favourite game" Foreground="{DynamicResource TextBrush}" FontSize="20" FontWeight="Bold" Margin="0,0,0,10"/>
+                <TextBox x:Name="ProfilePickerSearch" Grid.Row="1" Height="30" Margin="0,0,0,10" VerticalContentAlignment="Center"
+                         ToolTip="Type to search your games"/>
+                <ListBox x:Name="ProfilePickerList" Grid.Row="2"
+                         Background="{DynamicResource BackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal" Margin="2">
+                                <Border Width="30" Height="45" CornerRadius="3" Background="{DynamicResource TilePlaceholderBrush}" Margin="0,0,10,0">
+                                    <Image Source="{Binding Image}" Stretch="UniformToFill"/>
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Name}" Foreground="{DynamicResource TextBrush}" FontSize="14"/>
+                                    <TextBlock Text="{Binding Source}" Foreground="{DynamicResource MutedTextBrush}" FontSize="11"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                    <Button x:Name="ProfilePickerAddButton" Content="Add" Width="100" Height="34" Margin="0,0,10,0"
+                            Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource ButtonTextBrush}" FontWeight="Bold"/>
+                    <Button x:Name="ProfilePickerCloseButton" Content="Close" Width="100" Height="34"
+                            Background="{DynamicResource SecondaryButtonBrush}" Foreground="{DynamicResource ButtonTextBrush}" FontWeight="Bold"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+
+    </Grid>
+
+        <!-- =========================================
+     GAME DETAILS PAGE
+     Opened from the Games page (Details button / right-click > Details).
+     Filled in by Main.ps1 > Update-GameDetails.
+     ========================================= -->
+
+<Grid x:Name="GameDetailsPage"
+      Visibility="Collapsed"
+      Margin="80,90,40,40">
+
+    <Grid.Resources>
+        <!-- A play time "card": big value + small label -->
+        <Style x:Key="StatCard" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource PanelBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="14,10"/>
+            <Setter Property="Margin" Value="0,0,10,10"/>
+            <Setter Property="Width" Value="150"/>
+        </Style>
+        <Style x:Key="StatValue" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="FontSize" Value="20"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        </Style>
+        <Style x:Key="StatLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Margin" Value="0,2,0,0"/>
+        </Style>
+    </Grid.Resources>
+
+    <Grid.RowDefinitions>
+        <RowDefinition Height="*"/>
+        <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+    <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto"/>
+        <ColumnDefinition Width="*"/>
+    </Grid.ColumnDefinitions>
+
+    <!-- Hero banner (the game's wide art) behind the top of the page.
+         Runs to the window's edges and fades into the background at the bottom. -->
+    <Image x:Name="DetailsHero"
+           Grid.Row="0" Grid.RowSpan="2" Grid.Column="0" Grid.ColumnSpan="2"
+           VerticalAlignment="Top"
+           Height="330"
+           Margin="-80,-20,-40,0"
+           Stretch="UniformToFill"
+           IsHitTestVisible="False"
+           Visibility="Collapsed"
+           RenderOptions.BitmapScalingMode="HighQuality">
+        <Image.OpacityMask>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                <!-- clear and bright at the top, fading into the page at the bottom.
+                     (Text over it stays readable thanks to the shadows on the title, headings and note.) -->
+                <GradientStop Color="#F2000000" Offset="0"/>
+                <GradientStop Color="#D0000000" Offset="0.55"/>
+                <GradientStop Color="#00000000" Offset="1"/>
+            </LinearGradientBrush>
+        </Image.OpacityMask>
+    </Image>
+
+    <!-- Cover -->
+    <Grid Grid.Row="0" Grid.Column="0" Width="240" Height="360" VerticalAlignment="Top" Margin="0,0,30,0">
+        <Border Background="{DynamicResource TilePlaceholderBrush}" CornerRadius="6"/>
+        <TextBlock x:Name="DetailsCoverName"
+                   Foreground="{DynamicResource TextBrush}"
+                   FontSize="18"
+                   FontWeight="Bold"
+                   TextWrapping="Wrap"
+                   TextAlignment="Center"
+                   VerticalAlignment="Center"
+                   Margin="14"/>
+        <Image x:Name="DetailsCover" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+    </Grid>
+
+    <!-- Information -->
+    <ScrollViewer Grid.Row="0" Grid.Column="1" VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+
+            <!-- Soft shadow keeps the title readable over the hero picture -->
+            <TextBlock x:Name="DetailsTitle"
+                       Foreground="{DynamicResource TextBrush}"
+                       FontSize="32"
+                       FontWeight="Bold"
+                       TextWrapping="Wrap">
+                <TextBlock.Effect>
+                    <DropShadowEffect BlurRadius="8" ShadowDepth="1" Opacity="0.85" Color="Black"/>
+                </TextBlock.Effect>
+            </TextBlock>
+
+            <!-- Launcher and status ("Steam  -  Installed") on a solid pill, readable over any banner -->
+            <Border HorizontalAlignment="Left"
+                    Background="{DynamicResource PanelBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    Padding="10,3"
+                    Margin="0,6,0,0">
+                <TextBlock x:Name="DetailsSubtitle"
+                           Foreground="{DynamicResource TextBrush}"
+                           FontSize="13.5"/>
+            </Border>
+
+            <!-- Shown while the game is running -->
+            <Border x:Name="DetailsPlayingBadge"
+                    HorizontalAlignment="Left"
+                    Background="{DynamicResource PlayButtonBrush}"
+                    CornerRadius="10"
+                    Padding="10,4"
+                    Margin="0,10,0,0"
+                    Visibility="Collapsed">
+                <TextBlock x:Name="DetailsPlayingText"
+                           Foreground="{DynamicResource ButtonTextBrush}"
+                           FontSize="12"
+                           FontWeight="Bold"/>
+            </Border>
+
+            <!-- Play time -->
+            <TextBlock x:Name="DetailsPlayTimeHeading" Text="Play time" Style="{StaticResource SectionTitle}" Margin="0,20,0,10">
+                <TextBlock.Effect>
+                    <DropShadowEffect BlurRadius="8" ShadowDepth="1" Opacity="0.9" Color="Black"/>
+                </TextBlock.Effect>
+            </TextBlock>
+            <WrapPanel>
+                <Border Style="{StaticResource StatCard}">
+                    <StackPanel><TextBlock x:Name="DetailsTotal" Style="{StaticResource StatValue}"/><TextBlock Text="Total play time" Style="{StaticResource StatLabel}"/></StackPanel>
+                </Border>
+                <Border Style="{StaticResource StatCard}">
+                    <StackPanel><TextBlock x:Name="DetailsLastPlayed" Style="{StaticResource StatValue}"/><TextBlock Text="Last played" Style="{StaticResource StatLabel}"/></StackPanel>
+                </Border>
+                <Border Style="{StaticResource StatCard}">
+                    <StackPanel><TextBlock x:Name="DetailsSessions" Style="{StaticResource StatValue}"/><TextBlock Text="Sessions" Style="{StaticResource StatLabel}"/></StackPanel>
+                </Border>
+                <Border Style="{StaticResource StatCard}">
+                    <StackPanel><TextBlock x:Name="DetailsLongest" Style="{StaticResource StatValue}"/><TextBlock Text="Longest session" Style="{StaticResource StatLabel}"/></StackPanel>
+                </Border>
+                <Border Style="{StaticResource StatCard}">
+                    <StackPanel><TextBlock x:Name="DetailsAverage" Style="{StaticResource StatValue}"/><TextBlock Text="Average session" Style="{StaticResource StatLabel}"/></StackPanel>
+                </Border>
+            </WrapPanel>
+
+            <!-- Where the numbers come from: on a solid panel like the cards above, so the banner
+                 never shows through behind the text -->
+            <Border HorizontalAlignment="Left"
+                    Background="{DynamicResource PanelBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="12,7"
+                    MaxWidth="760"
+                    Margin="0,4,0,0">
+                <TextBlock x:Name="DetailsSourceNote"
+                           Foreground="{DynamicResource TextBrush}"
+                           FontSize="12.5"
+                           TextWrapping="Wrap"/>
+            </Border>
+
+            <!-- Last 14 days (bars built by Main.ps1) -->
+            <TextBlock x:Name="DetailsChartHeading" Text="Last 14 days" Style="{StaticResource SectionTitle}" Margin="0,20,0,8">
+                <TextBlock.Effect>
+                    <DropShadowEffect BlurRadius="8" ShadowDepth="1" Opacity="0.9" Color="Black"/>
+                </TextBlock.Effect>
+            </TextBlock>
+            <Border Background="{DynamicResource PanelBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="14,12"
+                    HorizontalAlignment="Left">
+                <Grid x:Name="DetailsChart" Height="130" Width="560"/>
+            </Border>
+
+            <!-- Install location -->
+            <TextBlock Text="Installed in" Style="{StaticResource SectionTitle}" Margin="0,20,0,4"/>
+            <TextBlock x:Name="DetailsFolder"
+                       Foreground="{DynamicResource SubTextBrush}"
+                       FontSize="13"
+                       TextWrapping="Wrap"/>
+
+        </StackPanel>
+    </ScrollViewer>
+
+    <!-- Buttons -->
+    <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,15,0,0">
+        <Button x:Name="DetailsPlayButton" Content="Play" Width="100" Height="35"
+                Background="{DynamicResource PlayButtonBrush}" Foreground="{DynamicResource ButtonTextBrush}" FontWeight="Bold" Margin="0,0,10,0"/>
+        <Button x:Name="DetailsFavoriteButton" Width="150" Height="35"
+                Background="{DynamicResource SecondaryButtonBrush}" Foreground="{DynamicResource ButtonTextBrush}" FontWeight="Bold" Margin="0,0,10,0"/>
+        <Button x:Name="DetailsFolderButton" Content="Open folder" Width="110" Height="35"
+                Background="{DynamicResource SecondaryButtonBrush}" Foreground="{DynamicResource ButtonTextBrush}" FontWeight="Bold" Margin="0,0,10,0"/>
+        <Button x:Name="DetailsBackButton" Content="Back to games" Width="120" Height="35"
+                Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource ButtonTextBrush}" FontWeight="Bold" Margin="0,0,10,0"/>
+        <Button x:Name="DetailsUninstallButton" Content="Uninstall" Width="100" Height="35"
+                Background="{DynamicResource DangerButtonBrush}" Foreground="{DynamicResource ButtonTextBrush}" FontWeight="Bold"/>
     </StackPanel>
 
     </Grid>
