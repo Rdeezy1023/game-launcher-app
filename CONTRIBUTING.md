@@ -1,6 +1,6 @@
-# Contributing to Test Interface
+# Contributing to Game Launcher
 
-Thanks for your interest in Test Interface! Bug reports and suggestions are very welcome: they're the best way to help the app improve.
+Thanks for your interest in Game Launcher! Bug reports and suggestions are very welcome: they're the best way to help the app improve.
 
 **Code contributions (pull requests) aren't accepted at the moment.** The app is under an all-rights-reserved [LICENSE](LICENSE), so pull requests will be closed without being merged. If you have an idea for a change, open an issue describing it instead.
 
@@ -20,9 +20,9 @@ Thanks for your interest in Test Interface! Bug reports and suggestions are very
 - **Steps to reproduce it**, if you can.
 - **The launcher and game** involved, if it's about a specific game.
 - **A screenshot**, if it's something you can see.
-- **Log files**, if it's about games, covers or play time. They're in your data folder: **Settings › Application › Open my data folder**, or `%LOCALAPPDATA%\TestInterface`.
+- **Log files**, if it's about games, covers or play time. They're in your data folder: **Settings › Application › Open my data folder**, or `%LOCALAPPDATA%\GameLauncher`.
   - `GameScan.log`: what the last scan found, per launcher.
-  - `Launcher.log`: if `TestInterface.exe` shows an error or doesn't open.
+  - `Launcher.log`: if `GameLauncher.exe` shows an error or doesn't open.
 
 ### Keep personal information out
 

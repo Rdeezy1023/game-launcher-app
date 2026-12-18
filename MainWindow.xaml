@@ -589,7 +589,7 @@
             <!-- ===== Application ===== -->
             <TextBlock Text="Application" Style="{StaticResource SectionTitle}"/>
 
-            <TextBlock Text="Test Interface"
+            <TextBlock Text="Game Launcher"
                        Foreground="{DynamicResource SubTextBrush}"
                        FontSize="14"/>
 
@@ -1628,7 +1628,7 @@
 
     <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="900">
 
-        <TextBlock Text="Test Interface"
+        <TextBlock Text="Game Launcher"
                    Foreground="{DynamicResource MutedTextBrush}"
                    FontSize="16"
                    FontWeight="Bold"

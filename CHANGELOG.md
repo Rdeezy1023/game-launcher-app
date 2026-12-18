@@ -1,9 +1,10 @@
 # Changelog
 
-All notable changes to the app, newest first. Each version lists **Added**, **Changed**, **Removed** and **Fixed** where relevant.
+All notable changes to the app, newest first. Each version lists **Added**, **Changed**, **Removed** and **Fixed** where relevant. Versions up to 1.7 were released as **Test Interface** (`TestInterface.exe`); their entries keep the names used at the time.
 
 | Version | Date | Highlights |
 |---|---|---|
+| [Unreleased](#unreleased) | | Renamed to Game Launcher (`GameLauncher.exe`) |
 | [1.7](#17--2026-11-29) | 2026-11-29 | Refresh updates play time and finds missing covers online; Star Citizen on two drives merged; publisher details |
 | [1.6](#16--2026-11-20) | 2026-11-20 | Rockstar Games Launcher games; whole app packed into the `.exe`; 34 new themes |
 | [1.5](#15--2026-11-20) | 2026-11-20 | All personal data kept outside the app folder; a copied app starts like a first run |
@@ -12,6 +13,16 @@ All notable changes to the app, newest first. Each version lists **Added**, **Ch
 | [1.2](#12--2026-11-20) | 2026-11-20 | Play time tracking, game details page, Stats page, play history from launcher and game logs, faster loading, rounded buttons |
 | [1.1](#11--2026-11-19) | 2026-11-19 | Owned-but-not-installed games, uninstall, open file location, themes and colours, custom font, more covers |
 | [1.0](#10--2026-11-18) | 2026-11-18 | First release: game detection, cover tiles, launcher filters, favourites, settings, profiles |
+
+---
+
+## Unreleased
+
+### Changed
+- **Renamed from Test Interface to Game Launcher.** The program is now `GameLauncher.exe`, the zip is `GameLauncher-<version>.zip`, and the app's name on the Home and Settings pages and in the file's details is Game Launcher.
+- **Your data moves along by itself:** the data folder is now `%LOCALAPPDATA%\GameLauncher`. The first time the renamed app starts, it moves the old `%LOCALAPPDATA%\TestInterface` folder there, with all profiles, settings, favourites, play time and covers. If Windows won't let it move (a file in it is open), it copies it and leaves the old folder in place.
+- **Start with Windows carries over:** an old "TestInterface" start-up entry is replaced with a "GameLauncher" one pointing at the new program, keeping whether it starts minimised and whether it was turned off in Task Manager.
+- The old and new programs can't run at the same time, so the data is never moved while the old app is using it.
 
 ---
 

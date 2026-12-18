@@ -797,13 +797,13 @@ $DefaultFilterSelector.Add_SelectionChanged({
 # -----------------------------------------
 #  Settings > Launch behaviour > Start with Windows
 #  An entry in this Windows user's start-up list (HKCU\...\CurrentVersion\Run), pointing at this
-#  TestInterface.exe. Windows is the record of whether it's on, so it holds for every profile on
+#  GameLauncher.exe. Windows is the record of whether it's on, so it holds for every profile on
 #  this PC, and turning it off in Task Manager's Startup apps shows here as off.
-#  Only TestInterface.exe can be started this way (not Main.ps1 while working on the app).
+#  Only GameLauncher.exe can be started this way (not Main.ps1 while working on the app).
 # -----------------------------------------
 $RunKeyPath      = "Software\Microsoft\Windows\CurrentVersion\Run"
 $ApprovedKeyPath = "Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run"
-$RunValueName    = "TestInterface"
+$RunValueName    = "GameLauncher"
 $MinimizedArg    = "--minimized"
 $AutoStartCheck          = $Window.FindName("AutoStartCheck")
 $AutoStartMinimizedCheck = $Window.FindName("AutoStartMinimizedCheck")
@@ -843,7 +843,7 @@ function Update-AutoStartControls {
     $AutoStartMinimizedCheck.IsEnabled = [bool]$cmd
     if (-not $AppExe) {
         $AutoStartCheck.IsEnabled = $false
-        $AutoStartNote.Text = "Only available in TestInterface.exe."
+        $AutoStartNote.Text = "Only available in GameLauncher.exe."
     } elseif ($cmd -and "$cmd" -notlike "*$AppExe*") {
         $AutoStartNote.Text = "Windows starts a copy in another folder. Untick and tick this again to use this one."
     } else {
@@ -861,6 +861,28 @@ function Save-AutoStartChoice {
 }
 $AutoStartCheck.Add_Click({ if (-not $AutoStartCheck.IsChecked) { $AutoStartMinimizedCheck.IsChecked = $false }; Save-AutoStartChoice })
 $AutoStartMinimizedCheck.Add_Click({ Save-AutoStartChoice })
+
+# The app used to be called Test Interface: replace its start-up entry with one under the new
+# name, pointing at this exe, keeping whether it was on, minimised or turned off in Task Manager
+if ($AppExe) {
+    try {
+        $oldCmd = Get-RegistryValue $RunKeyPath "TestInterface"
+        if ($oldCmd) {
+            $oldApproved = Get-RegistryValue $ApprovedKeyPath "TestInterface"
+            if (-not (Get-RegistryValue $RunKeyPath $RunValueName)) {
+                Set-AutoStart $true ("$oldCmd" -like "*$MinimizedArg*")
+                if ($oldApproved -is [byte[]]) {
+                    $a = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey($ApprovedKeyPath)
+                    try { $a.SetValue($RunValueName, $oldApproved, [Microsoft.Win32.RegistryValueKind]::Binary) } finally { $a.Close() }
+                }
+            }
+            $k = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($RunKeyPath, $true)
+            if ($k) { try { $k.DeleteValue("TestInterface", $false) } finally { $k.Close() } }
+            $a = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($ApprovedKeyPath, $true)
+            if ($a) { try { $a.DeleteValue("TestInterface", $false) } finally { $a.Close() } }
+        }
+    } catch { }
+}
 
 # This exe was moved since it was set to start with Windows: point the entry at it
 if ($AppExe) {
@@ -884,7 +906,7 @@ if (@($AppArgs) -contains $MinimizedArg) {
     })
 }
 
-# Settings > Application: open the data folder (%LOCALAPPDATA%\TestInterface)
+# Settings > Application: open the data folder (%LOCALAPPDATA%\GameLauncher)
 $Window.FindName("DataFolderText").Text = $DataFolder
 $Window.FindName("OpenDataFolderButton").Add_Click({ Start-Process -FilePath "explorer.exe" -ArgumentList "`"$DataFolder`"" })
 

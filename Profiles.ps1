@@ -3,7 +3,7 @@
 #  Each person gets a profile with their own favorites and settings,
 #  optionally protected by a password.
 #
-#  Files (in the data folder, %LOCALAPPDATA%\TestInterface - never in the app folder,
+#  Files (in the data folder, %LOCALAPPDATA%\GameLauncher - never in the app folder,
 #  so profiles stay on this PC for this Windows user):
 #    Profiles\profiles.json        list of profiles (name, colour, password hash)
 #    Profiles\<id>\Favorites.json  that profile's favorites

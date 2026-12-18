@@ -1,4 +1,4 @@
-# Test Interface – Game Launcher
+# Game Launcher
 
 **Version 1.7** · see [CHANGELOG.md](CHANGELOG.md) for what's new in each version.
 
@@ -11,7 +11,7 @@ A Windows desktop app (PowerShell + WPF) that brings all your PC games together 
 **[Download the latest version](https://github.com/Rdeezy1023/game-launcher-app/releases/latest)** from the Releases page. The current version, 1.7.0, can also be [downloaded directly as a zip](https://github.com/Rdeezy1023/game-launcher-app/releases/download/v1.7.0/TestInterface-1.7.0.zip) (0.2 MB).
 
 1. Unzip it anywhere.
-2. Double-click **`TestInterface.exe`**. Nothing to install.
+2. Double-click **`GameLauncher.exe`** (named `TestInterface.exe` in version 1.7.0 and earlier). Nothing to install.
 
 Windows may show "Windows protected your PC", because the app isn't code-signed. Click **More info**, then **Run anyway**.
 
@@ -46,7 +46,7 @@ Nothing needs installing. If the app is started in 32-bit PowerShell, it restart
 
 ## Running the app
 
-**Double-click `TestInterface.exe`.** It opens without a console window, shows the game-controller icon on the taskbar, and only one copy runs at a time (starting it again while it's open does nothing). The whole app (scripts, layout, icon and font) is packed inside the `.exe`, so it works on its own in any folder. A desktop or Start menu shortcut to the `.exe` works fine.
+**Double-click `GameLauncher.exe`.** It opens without a console window, shows the game-controller icon on the taskbar, and only one copy runs at a time (starting it again while it's open does nothing). The whole app (scripts, layout, icon and font) is packed inside the `.exe`, so it works on its own in any folder. A desktop or Start menu shortcut to the `.exe` works fine.
 
 While working on the app, you can run the loose files in the app folder directly from PowerShell instead:
 
@@ -58,7 +58,7 @@ The first start after an update takes a few seconds longer while the app makes s
 
 ## Building the .exe
 
-`TestInterface.exe` runs the app's scripts inside itself using the Windows PowerShell 5.1 engine built into Windows, so it needs no console window and no execution-policy changes. The build **packs the scripts, `MainWindow.xaml`, `AppIcon.ico` and the font in `Fonts` inside the `.exe`**, compressed and scrambled with a key that changes every build. At start-up they're unpacked into memory only; the scripts are never written to disk. So people you share the app with can't open or change the scripts, and the `.exe` ignores any loose files next to it.
+`GameLauncher.exe` runs the app's scripts inside itself using the Windows PowerShell 5.1 engine built into Windows, so it needs no console window and no execution-policy changes. The build **packs the scripts, `MainWindow.xaml`, `AppIcon.ico` and the font in `Fonts` inside the `.exe`**, compressed and scrambled with a key that changes every build. At start-up they're unpacked into memory only; the scripts are never written to disk. So people you share the app with can't open or change the scripts, and the `.exe` ignores any loose files next to it.
 
 **Rebuild after every change** to the `.ps1`, `.xaml`, icon or font files: the `.exe` only contains the files as they were when it was built. (Running `Main.ps1` directly always uses the current loose files.)
 
@@ -72,7 +72,7 @@ powershell -ExecutionPolicy Bypass -File .\Build\Build.ps1
 - Stamps the `.exe` with the version shown on the Settings page (`Version x.y` in `MainWindow.xaml`).
 - Makes `AppIcon.ico` if it's missing. Delete it to regenerate it, or replace it with your own `.ico`, then rebuild.
 
-**Zip for sharing:** add `-Zip` to also create `TestInterface-<version>.zip`, ready to unzip and run on another computer. It contains just **`TestInterface.exe`, `README.md`, `CHANGELOG.md` and `LICENSE`**: no scripts, layout, font or build files (they're inside the `.exe`). None of your data is in the app folder, so none of it can end up in the zip.
+**Zip for sharing:** add `-Zip` to also create `GameLauncher-<version>.zip`, ready to unzip and run on another computer. It contains just **`GameLauncher.exe`, `README.md`, `CHANGELOG.md` and `LICENSE`**: no scripts, layout, font or build files (they're inside the `.exe`). None of your data is in the app folder, so none of it can end up in the zip.
 
 **Font:** the Home greeting uses **Kaushan Script** by Impallari Type, from `Fonts`. It's free under the SIL Open Font License 1.1 (`Fonts\OFL.txt`), which allows sharing it and packing it into the `.exe`. To use another font, put its `.ttf` or `.otf` in `Fonts` instead (only one font file there) and rebuild. Check its licence allows sharing before you share the app. Without a font file, the greeting uses Bahnschrift, built into Windows.
 
@@ -165,7 +165,7 @@ Open it from **Menu › Profile**, the **Profile** button on Home, or by clickin
   - **Start with Windows:** opens the app when you sign in to Windows, optionally minimised on the taskbar, so play time tracking never misses a session.
     - It's added to your Windows user's start-up list, the same one shown in Task Manager › Startup apps. Turning it off there also shows as off here.
     - It applies to every profile on this PC. **Reset to defaults** doesn't change it.
-    - If you move `TestInterface.exe`, the entry follows the next time you open it.
+    - If you move `GameLauncher.exe`, the entry follows the next time you open it.
 - **Launchers:** show or hide each launcher (hides its games everywhere), default filter on the Games page.
 - **Application:** version, and **Open my data folder** (where your profiles, `GameArt` and `CustomGames.json` are).
 - **Reset to defaults.**
@@ -230,8 +230,10 @@ Games that leave no records (most Xbox games and some Epic games) are tracked by
 The app folder contains **only the program**. Everything personal is kept in **your data folder** on this PC, for your Windows user only:
 
 ```
-%LOCALAPPDATA%\TestInterface      (e.g. C:\Users\<you>\AppData\Local\TestInterface)
+%LOCALAPPDATA%\GameLauncher      (e.g. C:\Users\<you>\AppData\Local\GameLauncher)
 ```
+
+Before the app was renamed, this folder was `%LOCALAPPDATA%\TestInterface`. The first time `GameLauncher.exe` starts, it moves that folder to the new name, so all your data carries over.
 
 So when you copy the app folder (or the zip from `Build.ps1 -Zip`) to someone else's computer, **none of your information goes with it**: no profiles, passwords, settings, favourites, play time, game list, covers, custom games or logs.
 
@@ -295,14 +297,14 @@ Settings › Appearance and Settings › Colours. Colours are saved per profile.
 ## Files and folders
 
 ### Program files
-The shared app is just `TestInterface.exe`. The other files are its source, in your working copy only, and they're packed into the `.exe` when you build it.
+The shared app is just `GameLauncher.exe`. The other files are its source, in your working copy only, and they're packed into the `.exe` when you build it.
 
 | File | What it does |
 |---|---|
-| `TestInterface.exe` | The whole app, with everything below packed inside (no console window) |
+| `GameLauncher.exe` | The whole app, with everything below packed inside (no console window) |
 | `AppIcon.ico` | The app's icon (executable, window and taskbar) |
-| `Build\Build.ps1` | Builds `TestInterface.exe` (and optionally a zip) |
-| `Build\Launcher.cs` | Source code of `TestInterface.exe` |
+| `Build\Build.ps1` | Builds `GameLauncher.exe` (and optionally a zip) |
+| `Build\Launcher.cs` | Source code of `GameLauncher.exe` |
 | `Build\New-AppIcon.ps1` | Makes `AppIcon.ico` |
 | `Main.ps1` | Starts the app; the Games, details, Stats and Home pages; play time tracking; loading and launching |
 | `MainWindow.xaml` | The window layout, styles and theme colours |
@@ -311,7 +313,7 @@ The shared app is just `TestInterface.exe`. The other files are its source, in y
 | `Profiles.ps1` | Profiles, sign-in screen, passwords, staying signed in |
 | `Fonts\` | Font for the welcome greeting and sign-in headings |
 
-### Your data – `%LOCALAPPDATA%\TestInterface` (this PC and Windows user only)
+### Your data – `%LOCALAPPDATA%\GameLauncher` (this PC and Windows user only)
 | File / folder | What's in it |
 |---|---|
 | `Profiles\profiles.json` | List of profiles (names, colours, password hashes) |
@@ -333,7 +335,7 @@ The shared app is just `TestInterface.exe`. The other files are its source, in y
 | `ArtCache\Xbox\` | Xbox covers and banners downloaded from the Microsoft Store |
 | `ArtCache\Banners\` | Banners cut from launcher art on your PC (Battlestate games) |
 | `GameScan.log` | What the last fresh scan found: games per launcher, each step and how long it took, the RSI / Battlestate / Rockstar games with their cover files, and any problems |
-| `Launcher.log` | Only appears if `TestInterface.exe` ran into a problem |
+| `Launcher.log` | Only appears if `GameLauncher.exe` ran into a problem |
 | `AppFonts\` | The welcome font, copied out of the `.exe` each time it starts |
 
 ---
@@ -358,12 +360,12 @@ The shared app is just `TestInterface.exe`. The other files are its source, in y
 
 | Problem | What to do |
 |---|---|
-| `TestInterface.exe` shows an error or doesn't open | Open `Launcher.log` in your data folder (`%LOCALAPPDATA%\TestInterface`); if it says the app's files are missing, rebuild it with `Build\Build.ps1` |
+| `GameLauncher.exe` shows an error or doesn't open | Open `Launcher.log` in your data folder (`%LOCALAPPDATA%\GameLauncher`); if it says the app's files are missing, rebuild it with `Build\Build.ps1` |
 | A launcher's games are missing | Hover over the game count on the Games page for any error, or open `GameScan.log` in your data folder |
 | New Steam library games don't appear | Close Steam completely once (it then saves its cache), then press **Refresh** |
 | A game's cover is missing | Press **Refresh** to search for it online. If it's still missing (or wrong), add your own image to `GameArt` (see [Customising](#customising)) |
 | Covers or the list look out of date | Press **Refresh**, or delete the `ArtCache` folder in your data folder and restart |
-| Start completely fresh on this PC | Close the app and delete `%LOCALAPPDATA%\TestInterface` (this removes all profiles, settings, favourites and play time) |
+| Start completely fresh on this PC | Close the app and delete `%LOCALAPPDATA%\GameLauncher` (this removes all profiles, settings, favourites and play time) |
 | Play time isn't counting | The app must be open (minimised is fine). Turn on **Settings › Start with Windows** so it always is. Make sure the game's install folder is known: check **Open folder** |
 | Forgot a profile password | In your data folder, remove that profile's `Hash`/`Salt` values from `Profiles\profiles.json`, or delete its entry |
 

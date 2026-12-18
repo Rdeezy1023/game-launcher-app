@@ -1,6 +1,6 @@
 # If this was started in 32-bit PowerShell, restart in 64-bit PowerShell.
 # (32-bit PowerShell sees a different registry and can't look up Xbox apps.)
-# (TestInterface.exe is always 64-bit, so this only applies when running Main.ps1 directly.)
+# (GameLauncher.exe is always 64-bit, so this only applies when running Main.ps1 directly.)
 if (-not $AppFiles -and [Environment]::Is64BitOperatingSystem -and -not [Environment]::Is64BitProcess) {
     $ps64 = Join-Path $env:WINDIR "sysnative\WindowsPowerShell\v1.0\powershell.exe"
     & $ps64 -NoProfile -ExecutionPolicy Bypass -File $MyInvocation.MyCommand.Path
@@ -13,7 +13,7 @@ Add-Type -AssemblyName PresentationCore
 Add-Type -AssemblyName WindowsBase
 
 # Where the app's own files come from:
-#  - TestInterface.exe: they're packed inside the .exe, which hands them over as $AppFiles
+#  - GameLauncher.exe: they're packed inside the .exe, which hands them over as $AppFiles
 #    (name -> text, or bytes for the icon and font), so nothing is read from the folder
 #  - running Main.ps1 directly (while working on the app): the files next to this script
 #  (the .exe also hands over $AppExe, its own path, and $AppArgs, its command-line arguments)
@@ -26,12 +26,36 @@ function Get-AppText($Name) {
     [IO.File]::ReadAllText((Join-Path $ScriptDirectory $Name))
 }
 
-# Where YOUR data lives: %LOCALAPPDATA%\TestInterface (only on this PC, only for this Windows user).
+# Where YOUR data lives: %LOCALAPPDATA%\GameLauncher (only on this PC, only for this Windows user).
 # Profiles, settings, favourites, play time, the saved game list, covers, your own covers and
 # games, and logs all go here - never in the app folder. So copying the app folder to another
 # computer takes none of it along: there the app starts as a first run and scans that computer.
 # (The app folder holds only the program: scripts, layout, icon and Fonts.)
-$DataFolder = Join-Path $env:LOCALAPPDATA "TestInterface"
+$DataFolder = Join-Path $env:LOCALAPPDATA "GameLauncher"
+# The app used to be called Test Interface: bring its data folder along, once. (GameLauncher.exe
+# has already done this; this covers running Main.ps1 directly.)
+$OldDataFolder = Join-Path $env:LOCALAPPDATA "TestInterface"
+function Move-DataContents([string]$From, [string]$To) {
+    # Item by item, copying what can't be moved and carrying on past any file that fails
+    $null = New-Item -ItemType Directory -Force $To
+    foreach ($item in @(Get-ChildItem -LiteralPath $From -Force -ErrorAction SilentlyContinue)) {
+        $target = Join-Path $To $item.Name
+        if ($item.PSIsContainer) {
+            $moved = $false
+            if (-not (Test-Path -LiteralPath $target)) { try { [IO.Directory]::Move($item.FullName, $target); $moved = $true } catch { } }
+            if (-not $moved) { Move-DataContents $item.FullName $target; try { [IO.Directory]::Delete($item.FullName, $false) } catch { } }
+        } else {
+            try { [IO.File]::Move($item.FullName, $target) } catch { try { [IO.File]::Copy($item.FullName, $target, $false) } catch { } }
+        }
+    }
+}
+if (Test-Path -LiteralPath $OldDataFolder) {
+    $movedWhole = $false
+    if (-not (Test-Path -LiteralPath $DataFolder)) { try { [IO.Directory]::Move($OldDataFolder, $DataFolder); $movedWhole = $true } catch { } }
+    # Couldn't move it in one go, or something was left behind last time: finish item by item,
+    # never overwriting what's already in the new folder
+    if (-not $movedWhole) { Move-DataContents $OldDataFolder $DataFolder; try { [IO.Directory]::Delete($OldDataFolder, $false) } catch { } }
+}
 $null = New-Item -ItemType Directory -Force $DataFolder
 
 # Load the game detection functions

@@ -1,4 +1,4 @@
-// TestInterface.exe - the whole app in one program file.
+// GameLauncher.exe - the whole app in one program file.
 //
 // The app's scripts, window layout, icon and font are packed inside this .exe (scrambled and
 // compressed by Build\Build.ps1), so the shared app is just this file and nobody can casually
@@ -8,7 +8,7 @@
 // and no execution-policy settings are needed.
 //
 // Built by Build\Build.ps1. If something goes wrong, details are written to
-// Launcher.log in the data folder (%LOCALAPPDATA%\TestInterface) and a message is shown.
+// Launcher.log in the data folder (%LOCALAPPDATA%\GameLauncher) and a message is shown.
 
 using System;
 using System.Collections;
@@ -21,9 +21,9 @@ using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 
-[assembly: AssemblyTitle("Test Interface")]
+[assembly: AssemblyTitle("Game Launcher")]
 [assembly: AssemblyDescription("Game launcher for Steam, Epic, Xbox, Battle.net, Battlestate, Rockstar and more")]
-[assembly: AssemblyProduct("Test Interface")]
+[assembly: AssemblyProduct("Game Launcher")]
 [assembly: AssemblyCompany("Rodney Easterling")]
 [assembly: AssemblyCopyright("Copyright © 2026 Rodney Easterling")]
 [assembly: AssemblyVersion("__VERSION__.0")]
@@ -65,26 +65,70 @@ static class Launcher
         return files;
     }
 
+    // Move the old data folder to the new name.
+    static void MoveOldDataFolder(string oldFolder, string newFolder)
+    {
+        if (!Directory.Exists(oldFolder)) return;
+        if (!Directory.Exists(newFolder))
+        {
+            try { Directory.Move(oldFolder, newFolder); return; } catch { }
+        }
+        // Windows wouldn't move it in one go (usually because one file in it is open, such as a
+        // font), or a file was left behind last time: move everything item by item, copying what
+        // can't be moved, and carry on past any single file that fails. Nothing already in the new
+        // folder is overwritten. Whatever couldn't be moved stays in the old folder and is tried
+        // again at the next start; the old folder is removed once it's empty.
+        MoveContents(oldFolder, newFolder);
+        try { Directory.Delete(oldFolder, false); } catch { }
+    }
+
+    static void MoveContents(string from, string to)
+    {
+        try { Directory.CreateDirectory(to); } catch { return; }
+        string[] files, dirs;
+        try { files = Directory.GetFiles(from); } catch { files = new string[0]; }
+        try { dirs = Directory.GetDirectories(from); } catch { dirs = new string[0]; }
+        foreach (string file in files)
+        {
+            string target = Path.Combine(to, Path.GetFileName(file));
+            try { File.Move(file, target); }
+            catch { try { File.Copy(file, target, false); } catch { } }
+        }
+        foreach (string dir in dirs)
+        {
+            string target = Path.Combine(to, Path.GetFileName(dir));
+            bool moved = false;
+            if (!Directory.Exists(target)) { try { Directory.Move(dir, target); moved = true; } catch { } }
+            if (!moved) { MoveContents(dir, target); try { Directory.Delete(dir, false); } catch { } }
+        }
+    }
+
     [STAThread]   // WPF windows need a single-threaded apartment
     static int Main(string[] args)
     {
         string folder = AppDomain.CurrentDomain.BaseDirectory;
+        string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
         // Logs go in the user's data folder, never the app folder (which may be copied to other PCs)
-        string dataFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TestInterface");
-        try { Directory.CreateDirectory(dataFolder); } catch { }
+        string dataFolder = Path.Combine(localAppData, "GameLauncher");
         string logPath = Path.Combine(dataFolder, "Launcher.log");
 
-        // Only one copy of the app at a time (a second start just exits quietly)
+        // Only one copy of the app at a time (a second start just exits quietly). The name is the
+        // one used before the app was renamed, so an old TestInterface.exe and the new
+        // GameLauncher.exe can't run at the same time either.
         bool firstCopy;
         using (var mutex = new Mutex(true, "TestInterface-GameLauncher", out firstCopy))
         {
             if (!firstCopy) return 0;
 
+            // The app used to be called Test Interface: bring its data folder along, once
+            MoveOldDataFolder(Path.Combine(localAppData, "TestInterface"), dataFolder);
+            try { Directory.CreateDirectory(dataFolder); } catch { }
+
             try
             {
                 Hashtable appFiles = ReadAppFiles();
                 if (appFiles == null || !appFiles.ContainsKey("Main.ps1"))
-                    throw new InvalidOperationException("The app's files are missing from TestInterface.exe. Rebuild it with Build\\Build.ps1.");
+                    throw new InvalidOperationException("The app's files are missing from GameLauncher.exe. Rebuild it with Build\\Build.ps1.");
 
                 // A PowerShell session on this (STA) thread, allowed to run the app's scripts
                 var session = InitialSessionState.CreateDefault();
@@ -136,7 +180,7 @@ static class Launcher
                 try { File.WriteAllText(logPath, "Run at " + DateTime.Now + " - the app stopped with an error:\n" + ex); } catch { }
                 MessageBox.Show("The app stopped with an error:\n\n" + ex.Message +
                                 "\n\nDetails were saved to:\n" + logPath,
-                                "Test Interface", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                "Game Launcher", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return 2;
             }
         }

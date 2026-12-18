@@ -1,4 +1,7 @@
 # Built by Build\Build.ps1 - rebuild from the source instead of storing them
+GameLauncher.exe
+GameLauncher-*.zip
+# Older builds from before the app was renamed
 TestInterface.exe
 TestInterface-*.zip
 
@@ -6,7 +9,7 @@ TestInterface-*.zip
 # build doesn't pack them, and never uploaded
 Fonts-personal/
 
-# Personal data and logs belong in %LOCALAPPDATA%\TestInterface, never in the repository
+# Personal data and logs belong in %LOCALAPPDATA%\GameLauncher, never in the repository
 *.log
 CustomGames.json
 GameArt/

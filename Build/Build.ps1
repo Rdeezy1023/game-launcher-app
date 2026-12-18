@@ -1,4 +1,4 @@
-# Builds TestInterface.exe in the app folder, with the app's scripts, layout, icon and font
+# Builds GameLauncher.exe in the app folder, with the app's scripts, layout, icon and font
 # packed inside it. Run it again after changing any of those files - the .exe doesn't read
 # the loose files.
 #
@@ -12,7 +12,7 @@ param([switch]$Zip)
 $ErrorActionPreference = "Stop"
 $buildDir = $PSScriptRoot
 $appDir   = Split-Path $buildDir -Parent
-$exe      = Join-Path $appDir "TestInterface.exe"
+$exe      = Join-Path $appDir "GameLauncher.exe"
 $icon     = Join-Path $appDir "AppIcon.ico"
 
 # The C# compiler and the Windows PowerShell 5.1 engine (both come with Windows)
@@ -55,14 +55,14 @@ $packed = $raw.ToArray()
 $keyText = -join ((1..32) | ForEach-Object { [char](Get-Random -Minimum 65 -Maximum 91) })
 $key = [Text.Encoding]::ASCII.GetBytes($keyText)
 for ($i = 0; $i -lt $packed.Length; $i++) { $packed[$i] = $packed[$i] -bxor $key[$i % $key.Length] }
-$pak = Join-Path $env:TEMP "TestInterface-app.pak"
+$pak = Join-Path $env:TEMP "GameLauncher-app.pak"
 [IO.File]::WriteAllBytes($pak, $packed)
 
 # Put the version and key into the launcher source and compile it with the packed files inside
-$source = Join-Path $env:TEMP "TestInterface-Launcher.cs"
+$source = Join-Path $env:TEMP "GameLauncher-Launcher.cs"
 (Get-Content -Raw (Join-Path $buildDir "Launcher.cs")).Replace("__VERSION__", $version).Replace("__PACKKEY__", $keyText) | Set-Content $source -Encoding UTF8
 
-Write-Host "Building TestInterface.exe (version $version, $($appFiles.Count) app files packed inside)..."
+Write-Host "Building GameLauncher.exe (version $version, $($appFiles.Count) app files packed inside)..."
 & $csc /nologo /target:winexe /platform:x64 /optimize+ /out:$exe /win32icon:$icon `
        /reference:$engine /reference:System.Windows.Forms.dll "/resource:$pak,app.pak" $source
 $ok = $LASTEXITCODE -eq 0
@@ -71,17 +71,17 @@ if (-not $ok) { throw "The compiler reported errors (see above)." }
 Write-Host "Built: $exe ($([Math]::Round((Get-Item $exe).Length / 1KB)) KB)"
 
 # Optional zip for sharing: the program only. Your data (profiles, settings, favourites,
-# play time, covers, your own games and logs) lives in %LOCALAPPDATA%\TestInterface,
+# play time, covers, your own games and logs) lives in %LOCALAPPDATA%\GameLauncher,
 # not in the app folder, so it's never included.
 if ($Zip) {
-    $name = "TestInterface-$version"
+    $name = "GameLauncher-$version"
     $staging = Join-Path $env:TEMP $name
     $zipPath = Join-Path $appDir "$name.zip"
     if (Test-Path $staging) { Remove-Item $staging -Recurse -Force }
     New-Item -ItemType Directory $staging | Out-Null
 
     # Just the .exe (everything else is packed inside it) and the two documents
-    foreach ($f in "TestInterface.exe", "README.md", "CHANGELOG.md", "LICENSE") { $p = Join-Path $appDir $f; if (Test-Path $p) { Copy-Item $p $staging } }
+    foreach ($f in "GameLauncher.exe", "README.md", "CHANGELOG.md", "LICENSE") { $p = Join-Path $appDir $f; if (Test-Path $p) { Copy-Item $p $staging } }
 
     if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
     Compress-Archive -Path (Join-Path $staging "*") -DestinationPath $zipPath

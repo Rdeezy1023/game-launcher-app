@@ -77,7 +77,7 @@ body:
     attributes:
       label: Logs and screenshots
       description: |
-        For problems with games, covers or play time, attach `GameScan.log`. If the app won't open, attach `Launcher.log`. Both are in your data folder: **Settings › Application › Open my data folder**, or `%LOCALAPPDATA%\TestInterface`. Drag files or screenshots into this box.
+        For problems with games, covers or play time, attach `GameScan.log`. If the app won't open, attach `Launcher.log`. Both are in your data folder: **Settings › Application › Open my data folder**, or `%LOCALAPPDATA%\GameLauncher`. Drag files or screenshots into this box.
 
         Never attach your `Profiles` folder or `profiles.json`.
 
