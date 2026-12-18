@@ -4,7 +4,7 @@ All notable changes to the app, newest first. Each version lists **Added**, **Ch
 
 | Version | Date | Highlights |
 |---|---|---|
-| [Unreleased](#unreleased) | | Renamed to Game Launcher (`GameLauncher.exe`) |
+| [Unreleased](#unreleased) | | Renamed to Game Launcher (`GameLauncher.exe`); favourites can be changed on the Games page again |
 | [1.7](#17--2026-11-29) | 2026-11-29 | Refresh updates play time and finds missing covers online; Star Citizen on two drives merged; publisher details |
 | [1.6](#16--2026-11-20) | 2026-11-20 | Rockstar Games Launcher games; whole app packed into the `.exe`; 34 new themes |
 | [1.5](#15--2026-11-20) | 2026-11-20 | All personal data kept outside the app folder; a copied app starts like a first run |
@@ -17,6 +17,12 @@ All notable changes to the app, newest first. Each version lists **Added**, **Ch
 ---
 
 ## Unreleased
+
+### Added
+- **Favourite games from the Games page again**, as well as through Edit profile (both change the same list):
+  - Hover over a tile and click the ☆ in its top-right corner to add it to your favourites; click a favourite's gold ★ to remove it. Clicking the star doesn't open the game's details.
+  - The right-click menu on a tile has **Add to Favorites** / **Remove from Favorites**.
+  - A game's details page has the **Add to Favorites** / **Unfavorite** button again.
 
 ### Changed
 - **Renamed from Test Interface to Game Launcher.** The program is now `GameLauncher.exe`, the zip is `GameLauncher-<version>.zip`, and the app's name on the Home and Settings pages and in the file's details is Game Launcher.

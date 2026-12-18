@@ -1571,7 +1571,15 @@ $GamesList.Add_PreviewMouseLeftButtonUp({
     $script:PressedTile = $null
 })
 
-# (A tile's star only shows that it's a favourite; favourites are changed through Edit profile.)
+# Clicking a tile's star adds or removes the favourite (the same list as Edit profile's)
+$GamesList.AddHandler([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent, [System.Windows.RoutedEventHandler]{
+    param($sender, $e)
+    $b = $e.OriginalSource
+    if ($b -is [System.Windows.Controls.Button] -and $b.Tag -eq "FavoriteStar") {
+        Switch-Favorite $b.DataContext
+        $e.Handled = $true
+    }
+})
 
 # Right-click menu on a tile
 $GameMenu = New-Object System.Windows.Controls.ContextMenu
@@ -1579,10 +1587,11 @@ $GameMenuPlay = New-Object System.Windows.Controls.MenuItem
 $GameMenuPlay.Header = "Play"
 $GameMenuFavorite = New-Object System.Windows.Controls.MenuItem
 $GameMenu.Items.Add($GameMenuPlay) | Out-Null
+$GameMenu.Items.Add($GameMenuFavorite) | Out-Null
 $GameMenuDetails = New-Object System.Windows.Controls.MenuItem
 $GameMenuDetails.Header = "Details..."
 $GameMenu.Items.Add($GameMenuDetails) | Out-Null
-# (no "Add to Favorites" here: favourites are changed through Edit profile on the Profile page)
+$GameMenuFavorite.Add_Click({ Switch-Favorite $GamesList.SelectedItem })
 $GameMenuOpenFolder = New-Object System.Windows.Controls.MenuItem
 $GameMenuOpenFolder.Header = "Open file location"
 $GameMenu.Items.Add($GameMenuOpenFolder) | Out-Null
@@ -1630,7 +1639,11 @@ function Select-DetailsGame { if ($script:DetailsGame) { $GamesList.SelectedItem
 $DetailsPlayButton.Add_Click({ Select-DetailsGame; Start-SelectedGame })
 $DetailsFolderButton.Add_Click({ Select-DetailsGame; Open-SelectedGameFolder })
 $DetailsUninstallButton.Add_Click({ Select-DetailsGame; Start-SelectedUninstall })
-$DetailsFavoriteButton.Visibility = "Collapsed"     # favourites are changed through Edit profile
+$DetailsFavoriteButton.Add_Click({
+    if (-not $script:DetailsGame) { return }
+    Switch-Favorite $script:DetailsGame
+    Update-GameDetails                                  # the button's text follows
+})
 $DetailsBackButton.Add_Click({
     if ($script:DetailsReturnPage -eq $StatsPage) { Update-StatsPage; Show-Page $StatsPage }
     elseif ($script:DetailsReturnPage -eq $ProfilePage) { Open-ProfilePage }

@@ -92,7 +92,7 @@ If the `.exe` hits a problem, details are saved to `Launcher.log` in your data f
 - Profiles live **on this computer only, for this Windows user** (see [Using the app on another computer](#using-the-app-on-another-computer)).
 - **Optional password** per profile. Passwords are never stored; only a salted PBKDF2-SHA256 hash is kept.
 - **Stays signed in** when you close and reopen the app. Choosing **Switch profile** (corner badge, Menu or Settings) signs out on purpose, so the profile screen appears next time.
-- Create profiles from the sign-in screen. A profile's name, picture, favourites and password, and deleting it, are all changed through **Edit profile** on the Profile page.
+- Create profiles from the sign-in screen. A profile's name, picture and password, and deleting it, are changed through **Edit profile** on the Profile page. Favourites can be changed there or on the Games page.
 
 ### Home page
 - An animated, centred **"Welcome back, *name*"** greeting in a custom font (see [Customising](#customising)). It replays every time you return to Home.
@@ -103,7 +103,7 @@ If the `.exe` hits a problem, details are saved to `Launcher.log` in your data f
 - **Side list filters:** All Games, ★ Favorites, Not installed, Recently played (last 30 days), plus one button per launcher (Steam, Epic Games, EA app, Battle.net, RSI Launcher, Battlestate Games, Rockstar Games, Xbox). Each shows a count.
 - **Sort:** Name (A–Z), Most played, Recently played.
 - **"Show games I own but haven't installed"** checkbox. Those games appear faded with a *Not installed* label.
-- **Favourites:** a gold ★ on a tile marks a favourite. Favourites are added and removed through **Edit profile** on the Profile page; the star itself only shows them.
+- **Favourites:** a gold ★ on a tile marks a favourite. Hover over a tile and click the ☆ in its corner to add it, or click the gold ★ to remove it. The right-click menu has **Add to Favorites** / **Remove from Favorites** too. Favourites can also be changed through **Edit profile** on the Profile page; it's the same list.
 - **Click a tile** to open its details page.
 - **Buttons:** Play (or Install), Refresh, Open folder, Back, Uninstall.
 - **Right-click menu:** Play/Install, Details, Open file location, Uninstall.
@@ -128,7 +128,7 @@ Open it from **Menu › Profile**, the **Profile** button on Home, or by clickin
   - **Name:** rename the profile (not empty, and not the same as another profile).
   - **Change background** puts a photo of your choice behind the whole Profile page, with a light tint in your theme's colour so text stays readable. The whole photo is kept (a large one is made smaller, up to 2560 x 1600) and always shown in full, centred, at any window size: it's never zoomed in or cut off. Any space around it is filled with a blurred copy of the same photo. Once saved, a copy is kept in your profile's folder (`background.jpg`). **Remove background** takes it off again.
   - **Change picture** lets you pick any image (JPG, PNG, BMP, GIF). It's cropped to a square from the middle, and once saved a small copy is kept in your profile's folder; your original file isn't touched. The picture replaces the coloured letter everywhere: the corner badge, the sign-in screen and the Profile page. **Remove picture** brings the letter back.
-  - **Favourite games:** **+ Add favourite** opens a searchable list of your games (installed ones first), and the **x** on a tile takes it out. This is the only place favourites are changed.
+  - **Favourite games:** **+ Add favourite** opens a searchable list of your games (installed ones first), and the **x** on a tile takes it out. The same favourites can also be changed on the Games page and on a game's details page.
   - **Password:** set, change or remove it (the current password is needed to change or remove one). **Save password** applies it straight away.
   - **Delete this profile** (asks first; removes its favourites, play time, picture and settings).
 - **Stats:** total play time, games played, sessions, last 30 days, most played game and favourite launcher, plus your top 5 most played games (click one for its details).

@@ -955,8 +955,9 @@
                                    HorizontalAlignment="Center"/>
                     </Border>
 
-                    <!-- Favorite star: a gold badge on favourites. It only shows them - favourites are
-                         changed through Edit profile on the Profile page - so clicks go to the tile. -->
+                    <!-- Favorite star: a gold star on favourites, and an outline star on the tile under the
+                         mouse. Clicking it adds or removes the favourite (see the ClickEvent handler on
+                         GamesList in Main.ps1); clicks elsewhere on the tile open its details. -->
                     <Button Tag="FavoriteStar"
                             Width="30"
                             Height="30"
@@ -964,13 +965,18 @@
                             HorizontalAlignment="Right"
                             VerticalAlignment="Top"
                             Focusable="False"
-                            IsHitTestVisible="False">
+                            Cursor="Hand">
                         <Button.Style>
                             <Style TargetType="Button">
                                 <Setter Property="Visibility" Value="Collapsed"/>
+                                <Setter Property="ToolTip" Value="Add to Favorites"/>
                                 <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
                                     <DataTrigger Binding="{Binding IsFavorite}" Value="True">
                                         <Setter Property="Visibility" Value="Visible"/>
+                                        <Setter Property="ToolTip" Value="Remove from Favorites"/>
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
