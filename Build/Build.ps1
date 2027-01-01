@@ -33,40 +33,28 @@ if (-not (Test-Path $icon)) {
     & (Join-Path $env:WINDIR "System32\WindowsPowerShell\v1.0\powershell.exe") -NoProfile -ExecutionPolicy Bypass -File (Join-Path $buildDir "New-AppIcon.ps1") -Output $icon
 }
 
-# Pack the app's files into one blob that goes inside the .exe:
-#   [file count] then per file [name][length][bytes], gzip-compressed, then scrambled with a
-#   key that's new for every build. (Scrambling stops casual reading/editing - it isn't encryption.)
+# The app's files go inside the .exe as ordinary embedded resources, one per file, exactly as
+# they are on disk. They're deliberately not compressed or scrambled: antivirus programs can
+# then read what the .exe runs, and hidden scripts are what malware uses.
 $appFiles = @("Main.ps1", "GameLibrary.ps1", "Settings.ps1", "Profiles.ps1", "MainWindow.xaml", "AppIcon.ico" | ForEach-Object { Join-Path $appDir $_ })
 $fontsDir = Join-Path $appDir "Fonts"
 if (Test-Path $fontsDir) { $appFiles += @(Get-ChildItem $fontsDir -File | Where-Object { $_.Extension -in ".ttf", ".otf" } | ForEach-Object FullName) }
 
-$raw = New-Object IO.MemoryStream
-$gz = New-Object IO.Compression.GZipStream($raw, [IO.Compression.CompressionMode]::Compress)
-$writer = New-Object IO.BinaryWriter($gz, [Text.Encoding]::UTF8)
-$writer.Write([int]$appFiles.Count)
-foreach ($f in $appFiles) {
+$resources = foreach ($f in $appFiles) {
     if (-not (Test-Path $f)) { throw "Missing app file: $f" }
-    $name = $f.Substring($appDir.Length).TrimStart('\').Replace('\', '/')    # e.g. "Main.ps1", "Fonts/Awesome.otf"
-    $bytes = [IO.File]::ReadAllBytes($f)
-    $writer.Write([string]$name); $writer.Write([int]$bytes.Length); $writer.Write($bytes)
+    $name = $f.Substring($appDir.Length).TrimStart('\').Replace('\', '/')    # e.g. "Main.ps1", "Fonts/KaushanScript-Regular.ttf"
+    "/resource:$f,app/$name"
 }
-$writer.Dispose()
-$packed = $raw.ToArray()
-$keyText = -join ((1..32) | ForEach-Object { [char](Get-Random -Minimum 65 -Maximum 91) })
-$key = [Text.Encoding]::ASCII.GetBytes($keyText)
-for ($i = 0; $i -lt $packed.Length; $i++) { $packed[$i] = $packed[$i] -bxor $key[$i % $key.Length] }
-$pak = Join-Path $env:TEMP "GameLauncher-app.pak"
-[IO.File]::WriteAllBytes($pak, $packed)
 
-# Put the version and key into the launcher source and compile it with the packed files inside
+# Put the version into the launcher source and compile it with the app's files inside
 $source = Join-Path $env:TEMP "GameLauncher-Launcher.cs"
-(Get-Content -Raw (Join-Path $buildDir "Launcher.cs")).Replace("__VERSION__", $version).Replace("__PACKKEY__", $keyText) | Set-Content $source -Encoding UTF8
+(Get-Content -Raw (Join-Path $buildDir "Launcher.cs")).Replace("__VERSION__", $version) | Set-Content $source -Encoding UTF8
 
 Write-Host "Building GameLauncher.exe (version $version, $($appFiles.Count) app files packed inside)..."
 & $csc /nologo /target:winexe /platform:x64 /optimize+ /out:$exe /win32icon:$icon `
-       /reference:$engine /reference:System.Windows.Forms.dll "/resource:$pak,app.pak" $source
+       /reference:$engine /reference:System.Windows.Forms.dll $resources $source
 $ok = $LASTEXITCODE -eq 0
-Remove-Item $source, $pak -ErrorAction SilentlyContinue    # the key only ever lives inside the .exe
+Remove-Item $source -ErrorAction SilentlyContinue
 if (-not $ok) { throw "The compiler reported errors (see above)." }
 Write-Host "Built: $exe ($([Math]::Round((Get-Item $exe).Length / 1KB)) KB)"
 

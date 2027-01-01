@@ -4,6 +4,7 @@ All notable changes to the app, newest first. Each version lists **Added**, **Ch
 
 | Version | Date | Highlights |
 |---|---|---|
+| [1.8.1](#181--2027-01-01) | 2027-01-01 | App files no longer scrambled inside the `.exe`, after Microsoft Defender removed 1.8.0 as a suspected trojan |
 | [1.8](#18--2026-12-18) | 2026-12-18 | Renamed to Game Launcher (`GameLauncher.exe`); favourites can be changed on the Games page again |
 | [1.7](#17--2026-11-29) | 2026-11-29 | Refresh updates play time and finds missing covers online; Star Citizen on two drives merged; publisher details |
 | [1.6](#16--2026-11-20) | 2026-11-20 | Rockstar Games Launcher games; whole app packed into the `.exe`; 34 new themes |
@@ -13,6 +14,13 @@ All notable changes to the app, newest first. Each version lists **Added**, **Ch
 | [1.2](#12--2026-11-20) | 2026-11-20 | Play time tracking, game details page, Stats page, play history from launcher and game logs, faster loading, rounded buttons |
 | [1.1](#11--2026-11-19) | 2026-11-19 | Owned-but-not-installed games, uninstall, open file location, themes and colours, custom font, more covers |
 | [1.0](#10--2026-11-18) | 2026-11-18 | First release: game detection, cover tiles, launcher filters, favourites, settings, profiles |
+
+---
+
+## 1.8.1 – 2027-01-01
+
+### Changed
+- **The app's files are stored openly inside `GameLauncher.exe`** instead of compressed and scrambled. Microsoft Defender had removed 1.8.0 as a suspected trojan (`Bearfoos.A!ml`, `Wacatac.B!ml`); hidden scripts run from memory are a likely reason. The `.exe` is larger as a result (about 640 KB instead of 210 KB). Nothing else in the app changed.
 
 ---
 

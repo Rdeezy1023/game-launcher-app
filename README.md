@@ -1,6 +1,6 @@
 # Game Launcher
 
-**Version 1.8** · see [CHANGELOG.md](CHANGELOG.md) for what's new in each version.
+**Version 1.8.1** · see [CHANGELOG.md](CHANGELOG.md) for what's new in each version.
 
 A Windows desktop app (PowerShell + WPF) that brings all your PC games together in one place: Steam, Epic Games, the EA app, Xbox, Battle.net, Battlestate Games, the Rockstar Games Launcher, the RSI Launcher and any game you add yourself. It shows them as cover-art tiles, launches, installs and uninstalls them, and tracks how long you play, with a separate profile for each person who uses the PC.
 
@@ -12,7 +12,7 @@ A Windows desktop app (PowerShell + WPF) that brings all your PC games together 
 
 ## Download
 
-**[Download the latest version](https://github.com/Rdeezy1023/game-launcher-app/releases/latest)** from the Releases page. The current version, 1.8.0, can also be [downloaded directly as a zip](https://github.com/Rdeezy1023/game-launcher-app/releases/download/v1.8.0/GameLauncher-1.8.0.zip) (0.2 MB).
+**[Download the latest version](https://github.com/Rdeezy1023/game-launcher-app/releases/latest)** from the Releases page. The current version, 1.8.1, can also be [downloaded directly as a zip](https://github.com/Rdeezy1023/game-launcher-app/releases/download/v1.8.1/GameLauncher-1.8.1.zip) (0.2 MB).
 
 1. Unzip it anywhere.
 2. Double-click **`GameLauncher.exe`** (named `TestInterface.exe` in version 1.7.0 and earlier). Nothing to install.
@@ -62,11 +62,11 @@ The first start after an update takes a few seconds longer while the app makes s
 
 ## Building the .exe
 
-`GameLauncher.exe` runs the app's scripts inside itself using the Windows PowerShell 5.1 engine built into Windows, so it needs no console window and no execution-policy changes. The build **packs the scripts, `MainWindow.xaml`, `AppIcon.ico` and the font in `Fonts` inside the `.exe`**, compressed and scrambled with a key that changes every build. At start-up they're unpacked into memory only; the scripts are never written to disk. So people you share the app with can't open or change the scripts, and the `.exe` ignores any loose files next to it.
+`GameLauncher.exe` runs the app's scripts inside itself using the Windows PowerShell 5.1 engine built into Windows, so it needs no console window and no execution-policy changes. The build **packs the scripts, `MainWindow.xaml`, `AppIcon.ico` and the font in `Fonts` inside the `.exe`** as ordinary, readable resources. At start-up they're read from the `.exe` and never written to disk as scripts, and the `.exe` ignores any loose files next to it.
 
 **Rebuild after every change** to the `.ps1`, `.xaml`, icon or font files: the `.exe` only contains the files as they were when it was built. (Running `Main.ps1` directly always uses the current loose files.)
 
-Scrambling stops casual reading and editing. It isn't encryption: someone with .NET developer tools and enough determination could still pull the files back out.
+The files are deliberately not scrambled or compressed, so antivirus programs can read what the `.exe` runs. Up to 1.8.0 they were scrambled, and Microsoft Defender sometimes removed the app as a suspected trojan.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\Build\Build.ps1

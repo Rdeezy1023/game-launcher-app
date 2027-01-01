@@ -1,9 +1,9 @@
 // GameLauncher.exe - the whole app in one program file.
 //
-// The app's scripts, window layout, icon and font are packed inside this .exe (scrambled and
-// compressed by Build\Build.ps1), so the shared app is just this file and nobody can casually
-// open or change the scripts. At start-up they're unpacked into memory - never written to disk
-// as scripts - and run with the Windows PowerShell 5.1 engine that comes with Windows.
+// The app's scripts, window layout, icon and font are inside this .exe as ordinary embedded
+// resources (put there by Build\Build.ps1, unchanged and readable), so the shared app is just
+// this file. At start-up they're read from the .exe and the scripts are run with the Windows
+// PowerShell 5.1 engine that comes with Windows.
 // Because the app runs inside this .exe, the taskbar shows its icon, there's no console window,
 // and no execution-policy settings are needed.
 //
@@ -13,7 +13,6 @@
 using System;
 using System.Collections;
 using System.IO;
-using System.IO.Compression;
 using System.Management.Automation;
 using System.Management.Automation.Runspaces;
 using System.Reflection;
@@ -32,33 +31,27 @@ using System.Windows.Forms;
 
 static class Launcher
 {
-    // Must match the key in Build.ps1
-    static readonly byte[] Key = Encoding.ASCII.GetBytes("__PACKKEY__");
-
-    // Unpack the app files: unscramble, decompress, then read [name][length][bytes] records.
+    // Read the app's files, which are resources named "app/<file>".
     // Text files (.ps1 / .xaml) become strings, everything else stays as bytes.
     static Hashtable ReadAppFiles()
     {
+        const string prefix = "app/";
         var files = new Hashtable(StringComparer.OrdinalIgnoreCase);
-        using (Stream res = Assembly.GetExecutingAssembly().GetManifestResourceStream("app.pak"))
+        Assembly exe = Assembly.GetExecutingAssembly();
+        foreach (string resource in exe.GetManifestResourceNames())
         {
-            if (res == null) return null;
-            var packed = new byte[res.Length];
-            int read = 0;
-            while (read < packed.Length) read += res.Read(packed, read, packed.Length - read);
-            for (int i = 0; i < packed.Length; i++) packed[i] ^= Key[i % Key.Length];
-
-            using (var gz = new GZipStream(new MemoryStream(packed), CompressionMode.Decompress))
-            using (var reader = new BinaryReader(gz, Encoding.UTF8))
+            if (!resource.StartsWith(prefix, StringComparison.Ordinal)) continue;
+            string name = resource.Substring(prefix.Length);
+            using (Stream stream = exe.GetManifestResourceStream(resource))
             {
-                int count = reader.ReadInt32();
-                for (int n = 0; n < count; n++)
+                string ext = Path.GetExtension(name).ToLowerInvariant();
+                if (ext == ".ps1" || ext == ".xaml")
                 {
-                    string name = reader.ReadString();
-                    byte[] data = reader.ReadBytes(reader.ReadInt32());
-                    string ext = Path.GetExtension(name).ToLowerInvariant();
-                    if (ext == ".ps1" || ext == ".xaml") files[name] = new UTF8Encoding(false).GetString(data).TrimStart((char)0xFEFF);   // drop a byte-order mark
-                    else files[name] = data;
+                    using (var reader = new StreamReader(stream, new UTF8Encoding(false), true)) files[name] = reader.ReadToEnd();
+                }
+                else
+                {
+                    using (var copy = new MemoryStream()) { stream.CopyTo(copy); files[name] = copy.ToArray(); }
                 }
             }
         }
@@ -127,7 +120,7 @@ static class Launcher
             try
             {
                 Hashtable appFiles = ReadAppFiles();
-                if (appFiles == null || !appFiles.ContainsKey("Main.ps1"))
+                if (!appFiles.ContainsKey("Main.ps1"))
                     throw new InvalidOperationException("The app's files are missing from GameLauncher.exe. Rebuild it with Build\\Build.ps1.");
 
                 // A PowerShell session on this (STA) thread, allowed to run the app's scripts
