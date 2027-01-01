@@ -4,6 +4,7 @@ All notable changes to the app, newest first. Each version lists **Added**, **Ch
 
 | Version | Date | Highlights |
 |---|---|---|
+| [1.9](#19--2027-01-01) | 2027-01-01 | A notice when a new version is available |
 | [1.8.1](#181--2027-01-01) | 2027-01-01 | App files no longer scrambled inside the `.exe`, after Microsoft Defender removed 1.8.0 as a suspected trojan |
 | [1.8](#18--2026-12-18) | 2026-12-18 | Renamed to Game Launcher (`GameLauncher.exe`); favourites can be changed on the Games page again |
 | [1.7](#17--2026-11-29) | 2026-11-29 | Refresh updates play time and finds missing covers online; Star Citizen on two drives merged; publisher details |
@@ -14,6 +15,14 @@ All notable changes to the app, newest first. Each version lists **Added**, **Ch
 | [1.2](#12--2026-11-20) | 2026-11-20 | Play time tracking, game details page, Stats page, play history from launcher and game logs, faster loading, rounded buttons |
 | [1.1](#11--2026-11-19) | 2026-11-19 | Owned-but-not-installed games, uninstall, open file location, themes and colours, custom font, more covers |
 | [1.0](#10--2026-11-18) | 2026-11-18 | First release: game detection, cover tiles, launcher filters, favourites, settings, profiles |
+
+---
+
+## 1.9 – 2027-01-01
+
+### Added
+- **New version notice:** after you sign in, and once a day while it stays open, the app asks GitHub for the newest release. If there's a newer one, a notice at the top of the window offers **Download** (opens the release page in your browser) or **Later** (hides it until the app next starts). Nothing is downloaded or installed automatically.
+- **Settings › Application › Tell me when a new version is available** turns the check off for your profile. The line below it says whether you have the latest version.
 
 ---
 

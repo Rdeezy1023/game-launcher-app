@@ -6,8 +6,8 @@ Only the latest release gets security fixes. Please update before reporting a pr
 
 | Version | Supported |
 |---|---|
-| 1.8 (Game Launcher) | Yes |
-| 1.7 and earlier (released as Test Interface) | No |
+| 1.9 (Game Launcher) | Yes |
+| 1.8.1 and earlier (1.7 and earlier were released as Test Interface) | No |
 
 ## Reporting a vulnerability
 

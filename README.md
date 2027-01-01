@@ -1,6 +1,6 @@
 # Game Launcher
 
-**Version 1.8.1** · see [CHANGELOG.md](CHANGELOG.md) for what's new in each version.
+**Version 1.9** · see [CHANGELOG.md](CHANGELOG.md) for what's new in each version.
 
 A Windows desktop app (PowerShell + WPF) that brings all your PC games together in one place: Steam, Epic Games, the EA app, Xbox, Battle.net, Battlestate Games, the Rockstar Games Launcher, the RSI Launcher and any game you add yourself. It shows them as cover-art tiles, launches, installs and uninstalls them, and tracks how long you play, with a separate profile for each person who uses the PC.
 
@@ -12,7 +12,7 @@ A Windows desktop app (PowerShell + WPF) that brings all your PC games together 
 
 ## Download
 
-**[Download the latest version](https://github.com/Rdeezy1023/game-launcher-app/releases/latest)** from the Releases page. The current version, 1.8.1, can also be [downloaded directly as a zip](https://github.com/Rdeezy1023/game-launcher-app/releases/download/v1.8.1/GameLauncher-1.8.1.zip) (0.2 MB).
+**[Download the latest version](https://github.com/Rdeezy1023/game-launcher-app/releases/latest)** from the Releases page. The current version, 1.9.0, can also be [downloaded directly as a zip](https://github.com/Rdeezy1023/game-launcher-app/releases/download/v1.9.0/GameLauncher-1.9.0.zip) (0.2 MB).
 
 1. Unzip it anywhere.
 2. Double-click **`GameLauncher.exe`** (named `TestInterface.exe` in version 1.7.0 and earlier). Nothing to install.
@@ -172,6 +172,7 @@ Open it from **Menu › Profile**, the **Profile** button on Home, or by clickin
     - If you move `GameLauncher.exe`, the entry follows the next time you open it.
 - **Launchers:** show or hide each launcher (hides its games everywhere), default filter on the Games page.
 - **Application:** version, and **Open my data folder** (where your profiles, `GameArt` and `CustomGames.json` are).
+  - **Tell me when a new version is available** (on by default, saved per profile). When there's a newer release, a notice appears at the top of the window. **Download** opens the release page in your browser, and **Later** hides the notice until the app next starts. The app never downloads or installs an update itself: close it, then replace `GameLauncher.exe` with the new one.
 - **Reset to defaults.**
 
 ---
@@ -346,7 +347,8 @@ The shared app is just `GameLauncher.exe`. The other files are its source, in yo
 
 ## Privacy and security
 
-- **Everything stays on your PC**, in your own Windows user's data folder. Copying or sharing the app folder never includes it. The only internet use is downloading cover images, once each, for games that have no cover on your PC:
+- **Everything stays on your PC**, in your own Windows user's data folder. Copying or sharing the app folder never includes it. The app uses the internet for two things: looking for a new version, and downloading cover images, once each, for games that have no cover on your PC:
+  - **New version check:** after you sign in, and once a day while the app stays open, it asks GitHub (`api.github.com`) for the newest release. The request carries only the app's name, nothing about you, your PC or your games, though GitHub sees your IP address, as any website does. Turn it off in **Settings › Application**.
   - **Epic games:** from Epic's own image servers (`epicgames.com` / `unrealengine.com`). Banners are only downloaded when you open a game's details page.
   - **Rockstar games:** from Steam's image server (`cdn.cloudflare.steamstatic.com`), where Rockstar publishes them. The app sends only the game's Steam number.
   - **Battle.net and EA games:** from Steam's image server or the Microsoft Store (whichever has the game). The logos for Blizzard-only games (WoW, StarCraft, Hearthstone, Diablo Immortal, Warcraft) come from Blizzard's own image server (`blz-contentstack-images.akamaized.net`).

@@ -593,10 +593,23 @@
                        Foreground="{DynamicResource SubTextBrush}"
                        FontSize="14"/>
 
-            <TextBlock Text="Version 1.8.1"
+            <TextBlock x:Name="VersionText"
+                       Text="Version 1.9"
                        Foreground="{DynamicResource MutedTextBrush}"
                        FontSize="12"
                        Margin="0,5,0,0"/>
+
+            <!-- Update check (Settings.ps1 > Update notice) -->
+            <CheckBox x:Name="CheckForUpdatesCheck"
+                      Content="Tell me when a new version is available"
+                      Margin="0,12,0,0"/>
+            <TextBlock x:Name="UpdateStatusText"
+                       Foreground="{DynamicResource MutedTextBrush}"
+                       FontSize="12"
+                       TextWrapping="Wrap"
+                       MaxWidth="640"
+                       HorizontalAlignment="Left"
+                       Margin="0,6,0,0"/>
 
             <!-- Your data (profiles, play time, covers, your own games...) lives here, on this PC only -->
             <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
@@ -1621,6 +1634,42 @@
     </StackPanel>
 
     </Grid>
+
+        <!-- New version notice: top middle, on every page except sign-in (Settings.ps1 > Update notice) -->
+        <Border x:Name="UpdateNotice"
+                Visibility="Collapsed"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Top"
+                Margin="0,20,0,0"
+                Padding="14,6,8,6"
+                CornerRadius="8"
+                BorderThickness="1"
+                Background="{DynamicResource PanelBrush}"
+                BorderBrush="{DynamicResource AccentBrush}">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock x:Name="UpdateNoticeText"
+                           Foreground="{DynamicResource TextBrush}"
+                           FontSize="14"
+                           VerticalAlignment="Center"/>
+                <Button x:Name="UpdateDownloadButton"
+                        Content="Download"
+                        ToolTip="Opens the download page in your browser"
+                        Width="95"
+                        Height="28"
+                        Background="{DynamicResource AccentBrush}"
+                        Foreground="{DynamicResource ButtonTextBrush}"
+                        FontWeight="Bold"
+                        Margin="14,0,6,0"/>
+                <Button x:Name="UpdateLaterButton"
+                        Content="Later"
+                        ToolTip="Hide this until the next time the app starts"
+                        Width="65"
+                        Height="28"
+                        Background="{DynamicResource SecondaryButtonBrush}"
+                        Foreground="{DynamicResource ButtonTextBrush}"
+                        FontWeight="Bold"/>
+            </StackPanel>
+        </Border>
 
         <!-- =========================================
      SIGN-IN PAGE

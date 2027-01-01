@@ -23,6 +23,7 @@ function Get-DefaultSettings {
         ShowNotInstalled = $true       # show games you own but haven't installed (Games page checkbox)
         SortBy          = "Name"       # Name / MostPlayed / RecentlyPlayed (Games page Sort box)
         DefaultFilter   = "All"        # All / Favorites / a launcher
+        CheckForUpdates = $true        # look for a newer version on GitHub at start-up
     }
 }
 
@@ -607,6 +608,7 @@ function Update-SettingsControls {
         Select-ComboTag $DefaultFilterSelector $script:Settings.DefaultFilter
         $Window.FindName("GamesShowNotInstalledCheck").IsChecked = [bool]$script:Settings.ShowNotInstalled
         Select-ComboTag $GamesSortSelector $script:Settings.SortBy
+        $CheckForUpdatesCheck.IsChecked = [bool]$script:Settings.CheckForUpdates
     } finally {
         $script:SyncingSettings = $false
     }
@@ -906,6 +908,107 @@ if (@($AppArgs) -contains $MinimizedArg) {
     })
 }
 
+# -----------------------------------------
+#  Update notice
+#  Asks GitHub for the newest published release and, if it's newer than this version, shows a
+#  notice at the top of the window. Nothing is downloaded or installed: Download opens the
+#  release page in the browser. Runs after signing in (so each profile's own setting decides)
+#  and once a day while the app stays open. Only a plain web request is sent, with no details
+#  about the PC, the profile or the games.
+# -----------------------------------------
+$LatestReleaseApi  = "https://api.github.com/repos/Rdeezy1023/game-launcher-app/releases/latest"
+$LatestReleasePage = "https://github.com/Rdeezy1023/game-launcher-app/releases/latest"
+$CheckForUpdatesCheck = $Window.FindName("CheckForUpdatesCheck")
+$UpdateStatusText     = $Window.FindName("UpdateStatusText")
+$UpdateNotice         = $Window.FindName("UpdateNotice")
+$UpdateNoticeText     = $Window.FindName("UpdateNoticeText")
+
+# "v1.9", "Version 1.9" or "1.9.0" -> 1.9.0, so they compare as equal. $null if it isn't a version.
+function ConvertTo-AppVersion([string]$Text) {
+    if ($Text -notmatch '^\s*(?:v|Version )?(\d{1,5})\.(\d{1,5})(?:\.(\d{1,5}))?\s*$') { return $null }
+    [version]::new([int]$Matches[1], [int]$Matches[2], [int]$Matches[3])
+}
+$AppVersion = ConvertTo-AppVersion $Window.FindName("VersionText").Text
+
+$script:UpdateJob = $null
+$script:UpdateCheckedAt = [DateTime]::MinValue
+$script:UpdateNewest = $null          # newest version on GitHub, once known
+$script:UpdateHidden = $false         # Later was clicked
+
+function Update-UpdateNotice {
+    $newer = $script:UpdateNewest -and $AppVersion -and $script:UpdateNewest -gt $AppVersion
+    $on = [bool]$script:Settings.CheckForUpdates
+    if ($newer) { $UpdateNoticeText.Text = "Version $($script:UpdateNewest) is available" }
+    $UpdateNotice.Visibility = if ($newer -and $on -and -not $script:UpdateHidden) { "Visible" } else { "Collapsed" }
+    $UpdateStatusText.Text =
+        if (-not $on) { "Off: the app doesn't contact GitHub to look for new versions." }
+        elseif ($script:UpdateJob) { "Checking for a new version..." }
+        elseif ($newer) { "Version $($script:UpdateNewest) is available on the GitHub page." }
+        elseif ($script:UpdateNewest) { "You have the latest version." }
+        elseif ($script:UpdateCheckedAt -gt [DateTime]::MinValue) { "Couldn't check for a new version. The app tries again the next time it starts." }
+        else { "" }
+}
+
+# Ask GitHub on a background thread, so a slow connection never holds up the window
+function Start-UpdateCheck {
+    if (-not $script:Settings.CheckForUpdates -or $script:UpdateJob) { Update-UpdateNotice; return }
+    if (([DateTime]::Now - $script:UpdateCheckedAt).TotalHours -lt 23) { Update-UpdateNotice; return }   # e.g. switching profile
+    $script:UpdateCheckedAt = [DateTime]::Now
+    $ps = [powershell]::Create()
+    $null = $ps.AddScript({
+        param($Url)
+        [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+        $request = [Net.HttpWebRequest]::Create($Url)
+        $request.UserAgent = "GameLauncher"          # GitHub refuses requests without one
+        $request.Accept = "application/vnd.github+json"
+        $request.Timeout = 15000
+        $request.ReadWriteTimeout = 15000
+        $response = $request.GetResponse()
+        try {
+            $reader = [IO.StreamReader]::new($response.GetResponseStream())
+            ($reader.ReadToEnd() | ConvertFrom-Json).tag_name
+        } finally { $response.Close() }
+    }).AddArgument($LatestReleaseApi)
+    $script:UpdateJob = @{ PowerShell = $ps; Handle = $ps.BeginInvoke() }
+    $UpdateTimer.Start()
+    Update-UpdateNotice
+}
+
+$UpdateTimer = New-Object System.Windows.Threading.DispatcherTimer
+$UpdateTimer.Interval = [TimeSpan]::FromMilliseconds(250)
+$UpdateTimer.Add_Tick({
+    $job = $script:UpdateJob
+    if ($job -and -not $job.Handle.IsCompleted) { return }
+    $UpdateTimer.Stop()
+    if (-not $job) { return }
+    $script:UpdateJob = $null
+    # Offline, or GitHub didn't answer: no notice, just a line on the Settings page
+    try {
+        $newest = ConvertTo-AppVersion (@($job.PowerShell.EndInvoke($job.Handle))[0])
+        if ($newest) { $script:UpdateNewest = $newest }
+    } catch { }
+    $job.PowerShell.Dispose()
+    Update-UpdateNotice
+})
+
+# The app can stay open for days (Start with Windows), so look again once a day
+$UpdateDailyTimer = New-Object System.Windows.Threading.DispatcherTimer
+$UpdateDailyTimer.Interval = [TimeSpan]::FromHours(24)
+$UpdateDailyTimer.Add_Tick({ if ($script:SettingsPath) { Start-UpdateCheck } })
+$UpdateDailyTimer.Start()
+
+$Window.FindName("UpdateDownloadButton").Add_Click({
+    try { Start-Process $LatestReleasePage }
+    catch { [System.Windows.MessageBox]::Show("Your browser couldn't be opened. The download page is:`n`n$LatestReleasePage", "New version") | Out-Null }
+})
+$Window.FindName("UpdateLaterButton").Add_Click({ $script:UpdateHidden = $true; Update-UpdateNotice })
+$CheckForUpdatesCheck.Add_Click({
+    $script:Settings.CheckForUpdates = [bool]$CheckForUpdatesCheck.IsChecked
+    $script:UpdateHidden = $false
+    Save-AppSettings
+    Start-UpdateCheck
+})
+
 # Settings > Application: open the data folder (%LOCALAPPDATA%\GameLauncher)
 $Window.FindName("DataFolderText").Text = $DataFolder
 $Window.FindName("OpenDataFolderButton").Add_Click({ Start-Process -FilePath "explorer.exe" -ArgumentList "`"$DataFolder`"" })
@@ -923,6 +1026,7 @@ $SettingsResetButton.Add_Click({
     Set-AllSettings
     Update-SettingsControls
     Save-AppSettings
+    Start-UpdateCheck
 })
 
 # -----------------------------------------
@@ -943,6 +1047,8 @@ function Enter-AppSettings {
         "Favorites" { Select-GamesFilter "Favorites"; Open-GamesPage }
         default     { Show-Page $HomePage }
     }
+
+    Start-UpdateCheck
 
 }
 
